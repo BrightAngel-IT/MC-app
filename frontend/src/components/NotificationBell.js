@@ -29,25 +29,25 @@ export default function NotificationBell() {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 8,
-    marginRight: 10,
+    padding: 4,
+    marginRight: 0,
     position: 'relative'
   },
   badge: {
     position: 'absolute',
-    right: 4,
-    top: 4,
+    right: 0,
+    top: 0,
     backgroundColor: '#ef4444', // red-500
     borderRadius: 10,
-    minWidth: 18,
-    height: 18,
+    minWidth: 16,
+    height: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 3,
   },
   badgeText: {
     color: 'white',
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: 'bold',
   }
 });

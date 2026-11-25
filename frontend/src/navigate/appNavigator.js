@@ -42,6 +42,7 @@ import EditProfessionalProfileScreen from '../screens/Professional/EditProfessio
 import ProfessionalWalletScreen from '../screens/Professional/ProfessionalWalletScreen';
 import AdminProfileScreen from '../screens/Admin/AdminProfileScreen';
 import ChatbotScreen from '../screens/ChatbotScreen';
+import ProfessionalPackagesScreen from '../screens/Professional/ProfessionalPackagesScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -598,6 +599,13 @@ const AppNavigator = () => {
         <Stack.Screen 
           name="PatientFinance" 
           component={PatientFinanceScreen} 
+          options={{ 
+            headerShown: false,
+          }} 
+        />
+        <Stack.Screen 
+          name="ProfessionalPackages" 
+          component={ProfessionalPackagesScreen} 
           options={{ 
             headerShown: false,
           }} 

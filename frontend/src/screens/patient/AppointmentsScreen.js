@@ -488,6 +488,15 @@ const AppointmentsScreen = ({ route, navigation }) => {
         )}
         <Text style={styles.reasonText}>Reason: {item.symptoms}</Text>
 
+        {item.packageName && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary + '15', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, marginTop: 4, alignSelf: 'flex-start' }}>
+            <Ionicons name="cube-outline" size={14} color={colors.primary} />
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: colors.primary, marginLeft: 5 }}>
+              Package: {item.packageName} {item.packagePrice ? `(Rs. ${Number(item.packagePrice).toLocaleString()})` : ''}
+            </Text>
+          </View>
+        )}
+
         {/* Full Visit Destination & Booking Location Breakdown */}
         <View style={{ marginVertical: 8, padding: 10, backgroundColor: colors.surfaceLight || '#F8FAFC', borderRadius: 10, borderWidth: 1.5, borderColor: colors.primary + '30' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>

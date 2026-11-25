@@ -175,7 +175,13 @@ exports.getVerifiedDoctors = async (req, res) => {
                     verificationStatus: "APPROVED"
                 }
             },
-            include: { user: true }
+            include: { 
+                user: true,
+                packages: {
+                    where: { isActive: true },
+                    orderBy: { price: 'asc' }
+                }
+            }
         });
 
         const formattedDoctors = doctors.map(doc => ({
@@ -196,7 +202,8 @@ exports.getVerifiedDoctors = async (req, res) => {
             bookingFee: doc.bookingFee,
             visitStartHour: doc.visitStartHour || "08:00 AM",
             visitEndHour: doc.visitEndHour || "08:00 PM",
-            visitDays: doc.visitDays || "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday"
+            visitDays: doc.visitDays || "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
+            packages: doc.packages || []
         }));
         
         return res.status(200).json({message: 'Doctors fetched successfully', verifiedDoctors: formattedDoctors})
@@ -295,7 +302,23 @@ exports.getVerifiedCaregivers = async (req, res) => {
 
 exports.bookAppointment = async ( req, res) => {
     try {
-        const {professionalId, scheduledDate, symptoms, serviceType, locationLat, locationLng, visitAddress, bookedAtLat, bookedAtLng, bookedAtAddress, totalAmount, paymentMethod} = req.body;
+        const {
+            professionalId, 
+            scheduledDate, 
+            symptoms, 
+            serviceType, 
+            locationLat, 
+            locationLng, 
+            visitAddress, 
+            bookedAtLat, 
+            bookedAtLng, 
+            bookedAtAddress, 
+            totalAmount, 
+            paymentMethod,
+            packageId,
+            packageName,
+            packagePrice
+        } = req.body;
         const Patient = await prisma.patientProfile.findUnique({
             where: {userId:req.user.id},
             include: { user: true }
@@ -328,7 +351,10 @@ exports.bookAppointment = async ( req, res) => {
                 bookedAtLng: bookedAtLng !== undefined ? bookedAtLng : null,
                 bookedAtAddress: bookedAtAddress || null,
                 totalAmount: totalAmount || 0.0,
-                paymentMethod: paymentMethod || 'CASH'
+                paymentMethod: paymentMethod || 'CASH',
+                packageId: packageId || null,
+                packageName: packageName || null,
+                packagePrice: packagePrice ? parseFloat(packagePrice) : null
             }
         })
 

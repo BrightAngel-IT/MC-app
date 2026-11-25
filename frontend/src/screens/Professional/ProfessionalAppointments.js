@@ -399,6 +399,14 @@ const ProfessionalAppointments = ({ route }) => {
           </View>
 
           <Text style={styles.aptReason}>Reason: {apt.symptoms}</Text>
+          {apt.packageName && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary + '15', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, marginTop: 4, alignSelf: 'flex-start' }}>
+              <Ionicons name="cube-outline" size={13} color={colors.primary} />
+              <Text style={{ fontSize: 11, fontWeight: 'bold', color: colors.primary, marginLeft: 4 }}>
+                Package: {apt.packageName} {apt.packagePrice ? `(Rs. ${Number(apt.packagePrice).toLocaleString()})` : ''}
+              </Text>
+            </View>
+          )}
         </TouchableOpacity>
 
         {/* Quick Map and Manage Actions */}

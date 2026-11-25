@@ -35,6 +35,7 @@ const DoctorSearch = ({ navigation, route }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isBooking, setIsBooking] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
+  const [selectedPackage, setSelectedPackage] = useState(null);
   const [alertConfig, setAlertConfig] = useState({ visible: false, type: 'success', title: '', message: '' });
   const [viewMapDoc, setViewMapDoc] = useState(null);
 
@@ -259,6 +260,7 @@ const DoctorSearch = ({ navigation, route }) => {
     setSymptoms('');
     setDistance(null);
     setPaymentMethod('CASH');
+    setSelectedPackage(null);
     setFinalFee(doctor.bookingFee || 0);
     setBookModalVisible(true);
     api.get('/patient/profile').then(res => {
@@ -298,6 +300,37 @@ const DoctorSearch = ({ navigation, route }) => {
          setFinalFee(baseFee + distFee);
       }
       setIsCalculating(false);
+    }
+  };
+
+  const recalculateFee = (pkg, currentDist = distance) => {
+    const distKm = currentDist !== null && !isNaN(currentDist) ? currentDist : 0;
+    const distFee = Math.round(distKm * (travelFeeRate || 50));
+    
+    if (pkg) {
+      if (pkg.includeBookingFee) {
+        // Package price + Doctor's base booking fee + travel distance fee
+        const baseFee = selectedDoc?.bookingFee || 0;
+        setFinalFee(pkg.price + baseFee + distFee);
+      } else {
+        // Flat Package Price (without doctor base booking fee) + travel distance fee
+        setFinalFee(pkg.price + distFee);
+      }
+    } else {
+      // Standard consultation fee
+      const baseFee = selectedDoc?.bookingFee || 0;
+      setFinalFee(baseFee + distFee);
+    }
+  };
+
+  const handleSelectPackage = (pkg) => {
+    if (selectedPackage?.id === pkg.id) {
+      // Deselect -> back to standard
+      setSelectedPackage(null);
+      recalculateFee(null);
+    } else {
+      setSelectedPackage(pkg);
+      recalculateFee(pkg);
     }
   };
 
@@ -371,7 +404,10 @@ const DoctorSearch = ({ navigation, route }) => {
         professionalId: selectedDoc.id,
         scheduledDate: scheduledDateISO, 
         symptoms: symptoms.trim(),
-        serviceType: 'Consultation',
+        serviceType: selectedPackage ? `Package: ${selectedPackage.title}` : 'Consultation',
+        packageId: selectedPackage ? selectedPackage.id : null,
+        packageName: selectedPackage ? selectedPackage.title : null,
+        packagePrice: selectedPackage ? selectedPackage.price : null,
         locationLat: (visitLocation && visitLocation.lat) ? visitLocation.lat : (patientLocation ? patientLocation.lat : null),
         locationLng: (visitLocation && visitLocation.lng) ? visitLocation.lng : (patientLocation ? patientLocation.lng : null),
         visitAddress: visitAddress || null,
@@ -667,14 +703,108 @@ const DoctorSearch = ({ navigation, route }) => {
               onChangeText={setBookTime} 
             />
 
+            {/* Doctor Consultation Packages (Optional) */}
+            {selectedDoc?.packages && selectedDoc.packages.length > 0 && (
+              <View style={{ marginTop: 15, marginBottom: 5 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <Text style={[styles.label, { marginBottom: 0 }]}>Select Consultation Package (Optional)</Text>
+                  {selectedPackage && (
+                    <TouchableOpacity onPress={() => handleSelectPackage(selectedPackage)}>
+                      <Text style={{ fontSize: 12, color: colors.danger || '#ef4444', fontWeight: 'bold' }}>Reset to Standard</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+
+                {selectedDoc.packages.map((pkg) => {
+                  const isPkgSelected = selectedPackage?.id === pkg.id;
+                  return (
+                    <TouchableOpacity
+                      key={pkg.id}
+                      style={[
+                        styles.packageSelectionCard,
+                        isPkgSelected && styles.packageSelectionCardActive
+                      ]}
+                      onPress={() => handleSelectPackage(pkg)}
+                      activeOpacity={0.8}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                        <View style={{ flex: 1, marginRight: 8 }}>
+                          <Text style={[styles.packageSelectionTitle, isPkgSelected && { color: colors.primary }]}>
+                            {pkg.title}
+                          </Text>
+                          {pkg.description ? (
+                            <Text style={styles.packageSelectionDesc} numberOfLines={2}>
+                              {pkg.description}
+                            </Text>
+                          ) : null}
+                          <Text style={styles.packageSelectionDuration}>
+                            ⏱️ {pkg.durationMinutes || 45} mins consultation
+                          </Text>
+                        </View>
+                        <View style={{ alignItems: 'flex-end' }}>
+                          <Text style={styles.packageSelectionPrice}>Rs. {pkg.price}</Text>
+                          <View style={[
+                            styles.packagePricingBadge,
+                            { backgroundColor: pkg.includeBookingFee ? '#e0f2fe' : '#dcfce7' }
+                          ]}>
+                            <Text style={{
+                              fontSize: 10,
+                              fontWeight: 'bold',
+                              color: pkg.includeBookingFee ? '#0369a1' : '#15803d'
+                            }}>
+                              {pkg.includeBookingFee ? '+ Base Fee' : 'Flat Package'}
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+
             {isCalculating ? (
               <Text style={{color: colors.primary, marginTop: 10, fontWeight: 'bold'}}>{t('calculating_distance_fee')}</Text>
             ) : (
-              <View style={{backgroundColor: colors.surfaceLight, padding: 10, borderRadius: 8, marginTop: 15, borderWidth: 1, borderColor: colors.border}}>
-                <Text style={{color: colors.text, fontWeight: 'bold', marginBottom: 5}}>{t('fee_breakdown_title')}</Text>
-                <Text style={{color: colors.textLight, fontSize: 13}}>{t('base_booking_fee', { fee: selectedDoc?.bookingFee || 0 })}</Text>
-                {distance ? <Text style={{color: colors.textLight, fontSize: 13}}>{t('distance_charge_calc', { dist: distance, rate: travelFeeRate, fee: Math.round(distance * travelFeeRate) })}</Text> : null}
-                <Text style={{color: colors.success, fontWeight: 'bold', fontSize: 16, marginTop: 5}}>{t('total_display', { total: finalFee })}</Text>
+              <View style={{backgroundColor: colors.surfaceLight, padding: 12, borderRadius: 10, marginTop: 15, borderWidth: 1, borderColor: colors.border}}>
+                <Text style={{color: colors.text, fontWeight: 'bold', marginBottom: 6}}>{t('fee_breakdown_title')}</Text>
+                
+                {selectedPackage ? (
+                  <>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                      <Text style={{color: colors.textLight, fontSize: 13}}>Package: {selectedPackage.title}</Text>
+                      <Text style={{color: colors.text, fontWeight: '600', fontSize: 13}}>Rs. {selectedPackage.price}</Text>
+                    </View>
+                    {selectedPackage.includeBookingFee ? (
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                        <Text style={{color: colors.textLight, fontSize: 13}}>Doctor Base Fee</Text>
+                        <Text style={{color: colors.text, fontWeight: '600', fontSize: 13}}>Rs. {selectedDoc?.bookingFee || 0}</Text>
+                      </View>
+                    ) : (
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                        <Text style={{color: '#15803d', fontSize: 12, fontWeight: '600'}}>✓ Doctor Base Fee Waived (Flat Package)</Text>
+                        <Text style={{color: '#15803d', fontWeight: '600', fontSize: 12}}>Rs. 0</Text>
+                      </View>
+                    )}
+                  </>
+                ) : (
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                    <Text style={{color: colors.textLight, fontSize: 13}}>{t('base_booking_fee', { fee: selectedDoc?.bookingFee || 0 })}</Text>
+                  </View>
+                )}
+
+                {distance ? (
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                    <Text style={{color: colors.textLight, fontSize: 13}}>
+                      {t('distance_charge_calc', { dist: distance, rate: travelFeeRate, fee: Math.round(distance * travelFeeRate) })}
+                    </Text>
+                  </View>
+                ) : null}
+
+                <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 6, marginTop: 4, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 14 }}>Total Due</Text>
+                  <Text style={{color: colors.success, fontWeight: 'bold', fontSize: 17}}>{t('total_display', { total: finalFee })}</Text>
+                </View>
               </View>
             )}
 
@@ -957,6 +1087,45 @@ const getStyles = (colors) => StyleSheet.create({
   paymentOptionTextActive: {
     color: colors.primary,
     fontWeight: 'bold',
+  },
+  packageSelectionCard: {
+    backgroundColor: colors.surfaceLight || '#f8fafc',
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    padding: 12,
+    marginBottom: 8,
+  },
+  packageSelectionCardActive: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primary + '12',
+  },
+  packageSelectionTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: colors.text,
+  },
+  packageSelectionDesc: {
+    fontSize: 12,
+    color: colors.textLight,
+    marginTop: 2,
+  },
+  packageSelectionDuration: {
+    fontSize: 11,
+    color: colors.primary,
+    fontWeight: '600',
+    marginTop: 4,
+  },
+  packageSelectionPrice: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: colors.primary,
+  },
+  packagePricingBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    marginTop: 4,
   },
 });
 

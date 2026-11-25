@@ -242,8 +242,24 @@ exports.Prisma.AppointmentScalarFieldEnum = {
   paymentMethod: 'paymentMethod',
   paymentStatus: 'paymentStatus',
   totalAmount: 'totalAmount',
+  packageId: 'packageId',
+  packageName: 'packageName',
+  packagePrice: 'packagePrice',
   completedAt: 'completedAt',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.ProfessionalPackageScalarFieldEnum = {
+  id: 'id',
+  professionalId: 'professionalId',
+  title: 'title',
+  description: 'description',
+  price: 'price',
+  includeBookingFee: 'includeBookingFee',
+  durationMinutes: 'durationMinutes',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.AppointmentMessageScalarFieldEnum = {
@@ -455,6 +471,7 @@ exports.Prisma.ModelName = {
   PharmacistProfile: 'PharmacistProfile',
   AdminProfile: 'AdminProfile',
   Appointment: 'Appointment',
+  ProfessionalPackage: 'ProfessionalPackage',
   AppointmentMessage: 'AppointmentMessage',
   Prescription: 'Prescription',
   PrescriptionItem: 'PrescriptionItem',

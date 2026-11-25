@@ -42,25 +42,31 @@ const TimeFilter = ({ selectedFilter, onSelectFilter }) => {
 
   return (
     <View style={styles.container}>
-      {filters.map((filter) => (
-        <TouchableOpacity
-          key={filter.id}
-          style={[
-            styles.filterBtn,
-            isSelected(filter.id) && styles.activeFilterBtn
-          ]}
-          onPress={() => handleSelect(filter.id)}
-        >
-          <Text
-            style={[
-              styles.filterText,
-              isSelected(filter.id) && styles.activeFilterText
-            ]}
-          >
-            {filter.label}
-          </Text>
-        </TouchableOpacity>
-      ))}
+      <View style={styles.filtersWrapper}>
+        {filters.map((filter) => {
+          const active = isSelected(filter.id);
+          return (
+            <TouchableOpacity
+              key={filter.id}
+              style={[
+                styles.filterBtn,
+                active && styles.activeFilterBtn
+              ]}
+              onPress={() => handleSelect(filter.id)}
+              activeOpacity={0.7}
+            >
+              <Text
+                style={[
+                  styles.filterText,
+                  active && styles.activeFilterText
+                ]}
+              >
+                {filter.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
       <Modal visible={modalVisible} transparent animationType="fade">
         <View style={styles.modalBg}>
@@ -90,30 +96,44 @@ const TimeFilter = ({ selectedFilter, onSelectFilter }) => {
 
 const getStyles = (colors) => StyleSheet.create({
   container: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+    marginTop: 6,
+  },
+  filtersWrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 16,
-    paddingHorizontal: 5
+    alignItems: 'center',
+    gap: 6,
   },
   filterBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 20,
+    flex: 1,
+    paddingVertical: 7,
+    paddingHorizontal: 4,
+    borderRadius: 18,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   activeFilterBtn: {
     backgroundColor: colors.primary,
-    borderColor: colors.primary
+    borderColor: colors.primary,
+    elevation: 2,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
   },
   filterText: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.textLight
+    color: colors.textLight,
   },
   activeFilterText: {
-    color: '#fff'
+    color: '#fff',
+    fontWeight: 'bold',
   },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 },
   modalContent: { backgroundColor: colors.surface, borderRadius: SIZES.radiusLg, padding: 24 },

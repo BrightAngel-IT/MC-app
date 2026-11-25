@@ -19,6 +19,12 @@ router.post('/sos/:id/complete', protect, professionalController.completeSOS);
 const reportController = require('../controllers/reportController');
 router.get('/report', protect, reportController.getProfessionalReport);
 
+// Packages routes
+router.get('/packages', protect, professionalController.getMyPackages);
+router.post('/packages', protect, professionalController.createPackage);
+router.put('/packages/:id', protect, professionalController.updatePackage);
+router.delete('/packages/:id', protect, professionalController.deletePackage);
+
 router.delete('/appointment/:id', protect, professionalController.deleteAppointment);
 
 module.exports = router;

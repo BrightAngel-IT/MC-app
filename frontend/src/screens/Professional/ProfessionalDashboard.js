@@ -236,16 +236,16 @@ const ProfessionalDashboard = ({ navigation }) => {
             </Text>
           </View>
         </View>
-        <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
+        <View style={{flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0}}>
           <LanguageSwitchButton compact={true} />
-          <TouchableOpacity onPress={() => navigation.navigate('ProfessionalWallet')}>
-            <Ionicons name="wallet-outline" size={24} color={colors.primary} />
+          <TouchableOpacity onPress={() => navigation.navigate('ProfessionalWallet')} style={styles.headerIconBtn}>
+            <Ionicons name="wallet-outline" size={22} color={colors.primary} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => setMapModalVisible(true)}>
-            <Ionicons name='map-outline' size={24} color={colors.primary} />
+          <TouchableOpacity onPress={() => setMapModalVisible(true)} style={styles.headerIconBtn}>
+            <Ionicons name='map-outline' size={22} color={colors.primary} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.navigate('Calendar')}>
-            <Ionicons name="calendar-outline" size={24} color={colors.primary} />
+          <TouchableOpacity onPress={() => navigation.navigate('Calendar')} style={styles.headerIconBtn}>
+            <Ionicons name="calendar-outline" size={22} color={colors.primary} />
           </TouchableOpacity>
           <NotificationBell />
         </View>
@@ -312,6 +312,29 @@ const ProfessionalDashboard = ({ navigation }) => {
           <Ionicons name="chevron-forward" size={16} color={colors.primary} />
         </View>
       </TouchableOpacity>
+
+      {/* Consultation Packages Banner Card */}
+      {user?.role !== 'PARAMEDIC' && (
+        <TouchableOpacity 
+          style={styles.packagesCard}
+          onPress={() => navigation.navigate('ProfessionalPackages')}
+          activeOpacity={0.85}
+        >
+          <View style={styles.packagesIconWrap}>
+            <MaterialCommunityIcons name="package-variant-closed" size={24} color="#0284c7" />
+          </View>
+          <View style={{ flex: 1, marginLeft: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={styles.packagesCardTitle}>Consultation Packages</Text>
+              <View style={styles.newBadge}>
+                <Text style={styles.newBadgeText}>NEW</Text>
+              </View>
+            </View>
+            <Text style={styles.packagesCardSub}>Offer specialized checkups with flat or combined fees</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textLight} />
+        </TouchableOpacity>
+      )}
 
       {todayAppointments > 0 && (
         <View style={styles.bannerContainer}>
@@ -458,8 +481,9 @@ const getStyles = (colors) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 24,
-    paddingTop: Platform.OS === 'ios' ? 60 : 24,
+    paddingHorizontal: 16,
+    paddingVertical: 18,
+    paddingTop: Platform.OS === 'ios' ? 54 : 18,
     backgroundColor: colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -469,8 +493,11 @@ const getStyles = (colors) => StyleSheet.create({
     shadowRadius: 10,
     elevation: 2,
   },
+  headerIconBtn: {
+    padding: 3,
+  },
   greeting: {
-    fontSize: 28,
+    fontSize: 22,
     fontWeight: '800',
     color: colors.text,
     letterSpacing: 0.5,
@@ -504,6 +531,48 @@ const getStyles = (colors) => StyleSheet.create({
     borderRadius: 21,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  packagesCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginHorizontal: 20,
+    marginTop: 8,
+    marginBottom: 8,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#bae6fd',
+    backgroundColor: '#f0f9ff',
+  },
+  packagesIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#e0f2fe',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  packagesCardTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#0369a1',
+  },
+  packagesCardSub: {
+    fontSize: 11,
+    color: colors.textLight,
+    marginTop: 2,
+  },
+  newBadge: {
+    backgroundColor: '#0284c7',
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 6,
+  },
+  newBadgeText: {
+    color: '#fff',
+    fontSize: 9,
+    fontWeight: 'bold',
   },
   bannerContainer: {
     flexDirection: 'row',
@@ -576,7 +645,7 @@ const getStyles = (colors) => StyleSheet.create({
   recentItem: {
     backgroundColor: colors.surface,
     padding: 16,
-    marginHorizontal: 20,
+    marginHorizontal: 0,
     marginBottom: 12,
     borderRadius: 20,
     borderWidth: 1,

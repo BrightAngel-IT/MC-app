@@ -49,6 +49,11 @@ export type AdminProfile = $Result.DefaultSelection<Prisma.$AdminProfilePayload>
  */
 export type Appointment = $Result.DefaultSelection<Prisma.$AppointmentPayload>
 /**
+ * Model ProfessionalPackage
+ * 
+ */
+export type ProfessionalPackage = $Result.DefaultSelection<Prisma.$ProfessionalPackagePayload>
+/**
  * Model AppointmentMessage
  * 
  */
@@ -354,6 +359,16 @@ export class PrismaClient<
     * ```
     */
   get appointment(): Prisma.AppointmentDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.professionalPackage`: Exposes CRUD operations for the **ProfessionalPackage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ProfessionalPackages
+    * const professionalPackages = await prisma.professionalPackage.findMany()
+    * ```
+    */
+  get professionalPackage(): Prisma.ProfessionalPackageDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.appointmentMessage`: Exposes CRUD operations for the **AppointmentMessage** model.
@@ -962,6 +977,7 @@ export namespace Prisma {
     PharmacistProfile: 'PharmacistProfile',
     AdminProfile: 'AdminProfile',
     Appointment: 'Appointment',
+    ProfessionalPackage: 'ProfessionalPackage',
     AppointmentMessage: 'AppointmentMessage',
     Prescription: 'Prescription',
     PrescriptionItem: 'PrescriptionItem',
@@ -996,7 +1012,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "notification" | "patientProfile" | "professionalProfile" | "pharmacistProfile" | "adminProfile" | "appointment" | "appointmentMessage" | "prescription" | "prescriptionItem" | "product" | "order" | "orderMessage" | "orderItem" | "emergencySOS" | "activityLog" | "rejectedRecord" | "review" | "systemSetting" | "elderHomePost" | "elderHomeService" | "walletTransaction" | "payoutRequest"
+      modelProps: "user" | "notification" | "patientProfile" | "professionalProfile" | "pharmacistProfile" | "adminProfile" | "appointment" | "professionalPackage" | "appointmentMessage" | "prescription" | "prescriptionItem" | "product" | "order" | "orderMessage" | "orderItem" | "emergencySOS" | "activityLog" | "rejectedRecord" | "review" | "systemSetting" | "elderHomePost" | "elderHomeService" | "walletTransaction" | "payoutRequest"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1515,6 +1531,80 @@ export namespace Prisma {
           count: {
             args: Prisma.AppointmentCountArgs<ExtArgs>
             result: $Utils.Optional<AppointmentCountAggregateOutputType> | number
+          }
+        }
+      }
+      ProfessionalPackage: {
+        payload: Prisma.$ProfessionalPackagePayload<ExtArgs>
+        fields: Prisma.ProfessionalPackageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ProfessionalPackageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ProfessionalPackageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload>
+          }
+          findFirst: {
+            args: Prisma.ProfessionalPackageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ProfessionalPackageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload>
+          }
+          findMany: {
+            args: Prisma.ProfessionalPackageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload>[]
+          }
+          create: {
+            args: Prisma.ProfessionalPackageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload>
+          }
+          createMany: {
+            args: Prisma.ProfessionalPackageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ProfessionalPackageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload>[]
+          }
+          delete: {
+            args: Prisma.ProfessionalPackageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload>
+          }
+          update: {
+            args: Prisma.ProfessionalPackageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload>
+          }
+          deleteMany: {
+            args: Prisma.ProfessionalPackageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ProfessionalPackageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ProfessionalPackageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload>[]
+          }
+          upsert: {
+            args: Prisma.ProfessionalPackageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProfessionalPackagePayload>
+          }
+          aggregate: {
+            args: Prisma.ProfessionalPackageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateProfessionalPackage>
+          }
+          groupBy: {
+            args: Prisma.ProfessionalPackageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ProfessionalPackageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ProfessionalPackageCountArgs<ExtArgs>
+            result: $Utils.Optional<ProfessionalPackageCountAggregateOutputType> | number
           }
         }
       }
@@ -2805,6 +2895,7 @@ export namespace Prisma {
     pharmacistProfile?: PharmacistProfileOmit
     adminProfile?: AdminProfileOmit
     appointment?: AppointmentOmit
+    professionalPackage?: ProfessionalPackageOmit
     appointmentMessage?: AppointmentMessageOmit
     prescription?: PrescriptionOmit
     prescriptionItem?: PrescriptionItemOmit
@@ -3012,6 +3103,7 @@ export namespace Prisma {
     prescriptions: number
     emergencySOSs: number
     reviews: number
+    packages: number
     elderHomePosts: number
     elderHomeServices: number
     walletTransactions: number
@@ -3023,6 +3115,7 @@ export namespace Prisma {
     prescriptions?: boolean | ProfessionalProfileCountOutputTypeCountPrescriptionsArgs
     emergencySOSs?: boolean | ProfessionalProfileCountOutputTypeCountEmergencySOSsArgs
     reviews?: boolean | ProfessionalProfileCountOutputTypeCountReviewsArgs
+    packages?: boolean | ProfessionalProfileCountOutputTypeCountPackagesArgs
     elderHomePosts?: boolean | ProfessionalProfileCountOutputTypeCountElderHomePostsArgs
     elderHomeServices?: boolean | ProfessionalProfileCountOutputTypeCountElderHomeServicesArgs
     walletTransactions?: boolean | ProfessionalProfileCountOutputTypeCountWalletTransactionsArgs
@@ -3066,6 +3159,13 @@ export namespace Prisma {
    */
   export type ProfessionalProfileCountOutputTypeCountReviewsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ReviewWhereInput
+  }
+
+  /**
+   * ProfessionalProfileCountOutputType without action
+   */
+  export type ProfessionalProfileCountOutputTypeCountPackagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProfessionalPackageWhereInput
   }
 
   /**
@@ -3174,6 +3274,37 @@ export namespace Prisma {
    */
   export type AppointmentCountOutputTypeCountMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AppointmentMessageWhereInput
+  }
+
+
+  /**
+   * Count Type ProfessionalPackageCountOutputType
+   */
+
+  export type ProfessionalPackageCountOutputType = {
+    appointments: number
+  }
+
+  export type ProfessionalPackageCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    appointments?: boolean | ProfessionalPackageCountOutputTypeCountAppointmentsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ProfessionalPackageCountOutputType without action
+   */
+  export type ProfessionalPackageCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackageCountOutputType
+     */
+    select?: ProfessionalPackageCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ProfessionalPackageCountOutputType without action
+   */
+  export type ProfessionalPackageCountOutputTypeCountAppointmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AppointmentWhereInput
   }
 
 
@@ -7348,6 +7479,7 @@ export namespace Prisma {
     prescriptions?: boolean | ProfessionalProfile$prescriptionsArgs<ExtArgs>
     emergencySOSs?: boolean | ProfessionalProfile$emergencySOSsArgs<ExtArgs>
     reviews?: boolean | ProfessionalProfile$reviewsArgs<ExtArgs>
+    packages?: boolean | ProfessionalProfile$packagesArgs<ExtArgs>
     elderHomePosts?: boolean | ProfessionalProfile$elderHomePostsArgs<ExtArgs>
     elderHomeServices?: boolean | ProfessionalProfile$elderHomeServicesArgs<ExtArgs>
     walletTransactions?: boolean | ProfessionalProfile$walletTransactionsArgs<ExtArgs>
@@ -7487,6 +7619,7 @@ export namespace Prisma {
     prescriptions?: boolean | ProfessionalProfile$prescriptionsArgs<ExtArgs>
     emergencySOSs?: boolean | ProfessionalProfile$emergencySOSsArgs<ExtArgs>
     reviews?: boolean | ProfessionalProfile$reviewsArgs<ExtArgs>
+    packages?: boolean | ProfessionalProfile$packagesArgs<ExtArgs>
     elderHomePosts?: boolean | ProfessionalProfile$elderHomePostsArgs<ExtArgs>
     elderHomeServices?: boolean | ProfessionalProfile$elderHomeServicesArgs<ExtArgs>
     walletTransactions?: boolean | ProfessionalProfile$walletTransactionsArgs<ExtArgs>
@@ -7508,6 +7641,7 @@ export namespace Prisma {
       prescriptions: Prisma.$PrescriptionPayload<ExtArgs>[]
       emergencySOSs: Prisma.$EmergencySOSPayload<ExtArgs>[]
       reviews: Prisma.$ReviewPayload<ExtArgs>[]
+      packages: Prisma.$ProfessionalPackagePayload<ExtArgs>[]
       elderHomePosts: Prisma.$ElderHomePostPayload<ExtArgs>[]
       elderHomeServices: Prisma.$ElderHomeServicePayload<ExtArgs>[]
       walletTransactions: Prisma.$WalletTransactionPayload<ExtArgs>[]
@@ -7951,6 +8085,7 @@ export namespace Prisma {
     prescriptions<T extends ProfessionalProfile$prescriptionsArgs<ExtArgs> = {}>(args?: Subset<T, ProfessionalProfile$prescriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     emergencySOSs<T extends ProfessionalProfile$emergencySOSsArgs<ExtArgs> = {}>(args?: Subset<T, ProfessionalProfile$emergencySOSsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmergencySOSPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     reviews<T extends ProfessionalProfile$reviewsArgs<ExtArgs> = {}>(args?: Subset<T, ProfessionalProfile$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    packages<T extends ProfessionalProfile$packagesArgs<ExtArgs> = {}>(args?: Subset<T, ProfessionalProfile$packagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     elderHomePosts<T extends ProfessionalProfile$elderHomePostsArgs<ExtArgs> = {}>(args?: Subset<T, ProfessionalProfile$elderHomePostsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ElderHomePostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     elderHomeServices<T extends ProfessionalProfile$elderHomeServicesArgs<ExtArgs> = {}>(args?: Subset<T, ProfessionalProfile$elderHomeServicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ElderHomeServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     walletTransactions<T extends ProfessionalProfile$walletTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, ProfessionalProfile$walletTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WalletTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -8511,6 +8646,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ReviewScalarFieldEnum | ReviewScalarFieldEnum[]
+  }
+
+  /**
+   * ProfessionalProfile.packages
+   */
+  export type ProfessionalProfile$packagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    where?: ProfessionalPackageWhereInput
+    orderBy?: ProfessionalPackageOrderByWithRelationInput | ProfessionalPackageOrderByWithRelationInput[]
+    cursor?: ProfessionalPackageWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProfessionalPackageScalarFieldEnum | ProfessionalPackageScalarFieldEnum[]
   }
 
   /**
@@ -11039,6 +11198,7 @@ export namespace Prisma {
     bookedAtLat: number | null
     bookedAtLng: number | null
     totalAmount: number | null
+    packagePrice: number | null
   }
 
   export type AppointmentSumAggregateOutputType = {
@@ -11047,6 +11207,7 @@ export namespace Prisma {
     bookedAtLat: number | null
     bookedAtLng: number | null
     totalAmount: number | null
+    packagePrice: number | null
   }
 
   export type AppointmentMinAggregateOutputType = {
@@ -11067,6 +11228,9 @@ export namespace Prisma {
     paymentMethod: string | null
     paymentStatus: string | null
     totalAmount: number | null
+    packageId: string | null
+    packageName: string | null
+    packagePrice: number | null
     completedAt: Date | null
     createdAt: Date | null
   }
@@ -11089,6 +11253,9 @@ export namespace Prisma {
     paymentMethod: string | null
     paymentStatus: string | null
     totalAmount: number | null
+    packageId: string | null
+    packageName: string | null
+    packagePrice: number | null
     completedAt: Date | null
     createdAt: Date | null
   }
@@ -11111,6 +11278,9 @@ export namespace Prisma {
     paymentMethod: number
     paymentStatus: number
     totalAmount: number
+    packageId: number
+    packageName: number
+    packagePrice: number
     completedAt: number
     createdAt: number
     _all: number
@@ -11123,6 +11293,7 @@ export namespace Prisma {
     bookedAtLat?: true
     bookedAtLng?: true
     totalAmount?: true
+    packagePrice?: true
   }
 
   export type AppointmentSumAggregateInputType = {
@@ -11131,6 +11302,7 @@ export namespace Prisma {
     bookedAtLat?: true
     bookedAtLng?: true
     totalAmount?: true
+    packagePrice?: true
   }
 
   export type AppointmentMinAggregateInputType = {
@@ -11151,6 +11323,9 @@ export namespace Prisma {
     paymentMethod?: true
     paymentStatus?: true
     totalAmount?: true
+    packageId?: true
+    packageName?: true
+    packagePrice?: true
     completedAt?: true
     createdAt?: true
   }
@@ -11173,6 +11348,9 @@ export namespace Prisma {
     paymentMethod?: true
     paymentStatus?: true
     totalAmount?: true
+    packageId?: true
+    packageName?: true
+    packagePrice?: true
     completedAt?: true
     createdAt?: true
   }
@@ -11195,6 +11373,9 @@ export namespace Prisma {
     paymentMethod?: true
     paymentStatus?: true
     totalAmount?: true
+    packageId?: true
+    packageName?: true
+    packagePrice?: true
     completedAt?: true
     createdAt?: true
     _all?: true
@@ -11304,6 +11485,9 @@ export namespace Prisma {
     paymentMethod: string | null
     paymentStatus: string
     totalAmount: number
+    packageId: string | null
+    packageName: string | null
+    packagePrice: number | null
     completedAt: Date | null
     createdAt: Date
     _count: AppointmentCountAggregateOutputType | null
@@ -11345,10 +11529,14 @@ export namespace Prisma {
     paymentMethod?: boolean
     paymentStatus?: boolean
     totalAmount?: boolean
+    packageId?: boolean
+    packageName?: boolean
+    packagePrice?: boolean
     completedAt?: boolean
     createdAt?: boolean
     patient?: boolean | PatientProfileDefaultArgs<ExtArgs>
     professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+    package?: boolean | Appointment$packageArgs<ExtArgs>
     prescriptions?: boolean | Appointment$prescriptionsArgs<ExtArgs>
     messages?: boolean | Appointment$messagesArgs<ExtArgs>
     _count?: boolean | AppointmentCountOutputTypeDefaultArgs<ExtArgs>
@@ -11372,10 +11560,14 @@ export namespace Prisma {
     paymentMethod?: boolean
     paymentStatus?: boolean
     totalAmount?: boolean
+    packageId?: boolean
+    packageName?: boolean
+    packagePrice?: boolean
     completedAt?: boolean
     createdAt?: boolean
     patient?: boolean | PatientProfileDefaultArgs<ExtArgs>
     professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+    package?: boolean | Appointment$packageArgs<ExtArgs>
   }, ExtArgs["result"]["appointment"]>
 
   export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -11396,10 +11588,14 @@ export namespace Prisma {
     paymentMethod?: boolean
     paymentStatus?: boolean
     totalAmount?: boolean
+    packageId?: boolean
+    packageName?: boolean
+    packagePrice?: boolean
     completedAt?: boolean
     createdAt?: boolean
     patient?: boolean | PatientProfileDefaultArgs<ExtArgs>
     professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+    package?: boolean | Appointment$packageArgs<ExtArgs>
   }, ExtArgs["result"]["appointment"]>
 
   export type AppointmentSelectScalar = {
@@ -11420,14 +11616,18 @@ export namespace Prisma {
     paymentMethod?: boolean
     paymentStatus?: boolean
     totalAmount?: boolean
+    packageId?: boolean
+    packageName?: boolean
+    packagePrice?: boolean
     completedAt?: boolean
     createdAt?: boolean
   }
 
-  export type AppointmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "patientId" | "professionalId" | "serviceType" | "scheduledDate" | "status" | "locationLat" | "locationLng" | "visitAddress" | "bookedAtLat" | "bookedAtLng" | "bookedAtAddress" | "symptoms" | "vitalsSummary" | "paymentMethod" | "paymentStatus" | "totalAmount" | "completedAt" | "createdAt", ExtArgs["result"]["appointment"]>
+  export type AppointmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "patientId" | "professionalId" | "serviceType" | "scheduledDate" | "status" | "locationLat" | "locationLng" | "visitAddress" | "bookedAtLat" | "bookedAtLng" | "bookedAtAddress" | "symptoms" | "vitalsSummary" | "paymentMethod" | "paymentStatus" | "totalAmount" | "packageId" | "packageName" | "packagePrice" | "completedAt" | "createdAt", ExtArgs["result"]["appointment"]>
   export type AppointmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     patient?: boolean | PatientProfileDefaultArgs<ExtArgs>
     professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+    package?: boolean | Appointment$packageArgs<ExtArgs>
     prescriptions?: boolean | Appointment$prescriptionsArgs<ExtArgs>
     messages?: boolean | Appointment$messagesArgs<ExtArgs>
     _count?: boolean | AppointmentCountOutputTypeDefaultArgs<ExtArgs>
@@ -11435,10 +11635,12 @@ export namespace Prisma {
   export type AppointmentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     patient?: boolean | PatientProfileDefaultArgs<ExtArgs>
     professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+    package?: boolean | Appointment$packageArgs<ExtArgs>
   }
   export type AppointmentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     patient?: boolean | PatientProfileDefaultArgs<ExtArgs>
     professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+    package?: boolean | Appointment$packageArgs<ExtArgs>
   }
 
   export type $AppointmentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -11446,6 +11648,7 @@ export namespace Prisma {
     objects: {
       patient: Prisma.$PatientProfilePayload<ExtArgs>
       professional: Prisma.$ProfessionalProfilePayload<ExtArgs>
+      package: Prisma.$ProfessionalPackagePayload<ExtArgs> | null
       prescriptions: Prisma.$PrescriptionPayload<ExtArgs>[]
       messages: Prisma.$AppointmentMessagePayload<ExtArgs>[]
     }
@@ -11467,6 +11670,9 @@ export namespace Prisma {
       paymentMethod: string | null
       paymentStatus: string
       totalAmount: number
+      packageId: string | null
+      packageName: string | null
+      packagePrice: number | null
       completedAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["appointment"]>
@@ -11865,6 +12071,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     patient<T extends PatientProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PatientProfileDefaultArgs<ExtArgs>>): Prisma__PatientProfileClient<$Result.GetResult<Prisma.$PatientProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     professional<T extends ProfessionalProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfessionalProfileDefaultArgs<ExtArgs>>): Prisma__ProfessionalProfileClient<$Result.GetResult<Prisma.$ProfessionalProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    package<T extends Appointment$packageArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$packageArgs<ExtArgs>>): Prisma__ProfessionalPackageClient<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     prescriptions<T extends Appointment$prescriptionsArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$prescriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     messages<T extends Appointment$messagesArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AppointmentMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -11913,6 +12120,9 @@ export namespace Prisma {
     readonly paymentMethod: FieldRef<"Appointment", 'String'>
     readonly paymentStatus: FieldRef<"Appointment", 'String'>
     readonly totalAmount: FieldRef<"Appointment", 'Float'>
+    readonly packageId: FieldRef<"Appointment", 'String'>
+    readonly packageName: FieldRef<"Appointment", 'String'>
+    readonly packagePrice: FieldRef<"Appointment", 'Float'>
     readonly completedAt: FieldRef<"Appointment", 'DateTime'>
     readonly createdAt: FieldRef<"Appointment", 'DateTime'>
   }
@@ -12311,6 +12521,25 @@ export namespace Prisma {
   }
 
   /**
+   * Appointment.package
+   */
+  export type Appointment$packageArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    where?: ProfessionalPackageWhereInput
+  }
+
+  /**
    * Appointment.prescriptions
    */
   export type Appointment$prescriptionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -12374,6 +12603,1197 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: AppointmentInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ProfessionalPackage
+   */
+
+  export type AggregateProfessionalPackage = {
+    _count: ProfessionalPackageCountAggregateOutputType | null
+    _avg: ProfessionalPackageAvgAggregateOutputType | null
+    _sum: ProfessionalPackageSumAggregateOutputType | null
+    _min: ProfessionalPackageMinAggregateOutputType | null
+    _max: ProfessionalPackageMaxAggregateOutputType | null
+  }
+
+  export type ProfessionalPackageAvgAggregateOutputType = {
+    price: number | null
+    durationMinutes: number | null
+  }
+
+  export type ProfessionalPackageSumAggregateOutputType = {
+    price: number | null
+    durationMinutes: number | null
+  }
+
+  export type ProfessionalPackageMinAggregateOutputType = {
+    id: string | null
+    professionalId: string | null
+    title: string | null
+    description: string | null
+    price: number | null
+    includeBookingFee: boolean | null
+    durationMinutes: number | null
+    isActive: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ProfessionalPackageMaxAggregateOutputType = {
+    id: string | null
+    professionalId: string | null
+    title: string | null
+    description: string | null
+    price: number | null
+    includeBookingFee: boolean | null
+    durationMinutes: number | null
+    isActive: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ProfessionalPackageCountAggregateOutputType = {
+    id: number
+    professionalId: number
+    title: number
+    description: number
+    price: number
+    includeBookingFee: number
+    durationMinutes: number
+    isActive: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ProfessionalPackageAvgAggregateInputType = {
+    price?: true
+    durationMinutes?: true
+  }
+
+  export type ProfessionalPackageSumAggregateInputType = {
+    price?: true
+    durationMinutes?: true
+  }
+
+  export type ProfessionalPackageMinAggregateInputType = {
+    id?: true
+    professionalId?: true
+    title?: true
+    description?: true
+    price?: true
+    includeBookingFee?: true
+    durationMinutes?: true
+    isActive?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ProfessionalPackageMaxAggregateInputType = {
+    id?: true
+    professionalId?: true
+    title?: true
+    description?: true
+    price?: true
+    includeBookingFee?: true
+    durationMinutes?: true
+    isActive?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ProfessionalPackageCountAggregateInputType = {
+    id?: true
+    professionalId?: true
+    title?: true
+    description?: true
+    price?: true
+    includeBookingFee?: true
+    durationMinutes?: true
+    isActive?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ProfessionalPackageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProfessionalPackage to aggregate.
+     */
+    where?: ProfessionalPackageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProfessionalPackages to fetch.
+     */
+    orderBy?: ProfessionalPackageOrderByWithRelationInput | ProfessionalPackageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ProfessionalPackageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProfessionalPackages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProfessionalPackages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ProfessionalPackages
+    **/
+    _count?: true | ProfessionalPackageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ProfessionalPackageAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ProfessionalPackageSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ProfessionalPackageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ProfessionalPackageMaxAggregateInputType
+  }
+
+  export type GetProfessionalPackageAggregateType<T extends ProfessionalPackageAggregateArgs> = {
+        [P in keyof T & keyof AggregateProfessionalPackage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateProfessionalPackage[P]>
+      : GetScalarType<T[P], AggregateProfessionalPackage[P]>
+  }
+
+
+
+
+  export type ProfessionalPackageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProfessionalPackageWhereInput
+    orderBy?: ProfessionalPackageOrderByWithAggregationInput | ProfessionalPackageOrderByWithAggregationInput[]
+    by: ProfessionalPackageScalarFieldEnum[] | ProfessionalPackageScalarFieldEnum
+    having?: ProfessionalPackageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ProfessionalPackageCountAggregateInputType | true
+    _avg?: ProfessionalPackageAvgAggregateInputType
+    _sum?: ProfessionalPackageSumAggregateInputType
+    _min?: ProfessionalPackageMinAggregateInputType
+    _max?: ProfessionalPackageMaxAggregateInputType
+  }
+
+  export type ProfessionalPackageGroupByOutputType = {
+    id: string
+    professionalId: string
+    title: string
+    description: string | null
+    price: number
+    includeBookingFee: boolean
+    durationMinutes: number | null
+    isActive: boolean
+    createdAt: Date
+    updatedAt: Date
+    _count: ProfessionalPackageCountAggregateOutputType | null
+    _avg: ProfessionalPackageAvgAggregateOutputType | null
+    _sum: ProfessionalPackageSumAggregateOutputType | null
+    _min: ProfessionalPackageMinAggregateOutputType | null
+    _max: ProfessionalPackageMaxAggregateOutputType | null
+  }
+
+  type GetProfessionalPackageGroupByPayload<T extends ProfessionalPackageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ProfessionalPackageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ProfessionalPackageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ProfessionalPackageGroupByOutputType[P]>
+            : GetScalarType<T[P], ProfessionalPackageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ProfessionalPackageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    professionalId?: boolean
+    title?: boolean
+    description?: boolean
+    price?: boolean
+    includeBookingFee?: boolean
+    durationMinutes?: boolean
+    isActive?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+    appointments?: boolean | ProfessionalPackage$appointmentsArgs<ExtArgs>
+    _count?: boolean | ProfessionalPackageCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["professionalPackage"]>
+
+  export type ProfessionalPackageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    professionalId?: boolean
+    title?: boolean
+    description?: boolean
+    price?: boolean
+    includeBookingFee?: boolean
+    durationMinutes?: boolean
+    isActive?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["professionalPackage"]>
+
+  export type ProfessionalPackageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    professionalId?: boolean
+    title?: boolean
+    description?: boolean
+    price?: boolean
+    includeBookingFee?: boolean
+    durationMinutes?: boolean
+    isActive?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["professionalPackage"]>
+
+  export type ProfessionalPackageSelectScalar = {
+    id?: boolean
+    professionalId?: boolean
+    title?: boolean
+    description?: boolean
+    price?: boolean
+    includeBookingFee?: boolean
+    durationMinutes?: boolean
+    isActive?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ProfessionalPackageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "professionalId" | "title" | "description" | "price" | "includeBookingFee" | "durationMinutes" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["professionalPackage"]>
+  export type ProfessionalPackageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+    appointments?: boolean | ProfessionalPackage$appointmentsArgs<ExtArgs>
+    _count?: boolean | ProfessionalPackageCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type ProfessionalPackageIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+  }
+  export type ProfessionalPackageIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $ProfessionalPackagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ProfessionalPackage"
+    objects: {
+      professional: Prisma.$ProfessionalProfilePayload<ExtArgs>
+      appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      professionalId: string
+      title: string
+      description: string | null
+      price: number
+      includeBookingFee: boolean
+      durationMinutes: number | null
+      isActive: boolean
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["professionalPackage"]>
+    composites: {}
+  }
+
+  type ProfessionalPackageGetPayload<S extends boolean | null | undefined | ProfessionalPackageDefaultArgs> = $Result.GetResult<Prisma.$ProfessionalPackagePayload, S>
+
+  type ProfessionalPackageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ProfessionalPackageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ProfessionalPackageCountAggregateInputType | true
+    }
+
+  export interface ProfessionalPackageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ProfessionalPackage'], meta: { name: 'ProfessionalPackage' } }
+    /**
+     * Find zero or one ProfessionalPackage that matches the filter.
+     * @param {ProfessionalPackageFindUniqueArgs} args - Arguments to find a ProfessionalPackage
+     * @example
+     * // Get one ProfessionalPackage
+     * const professionalPackage = await prisma.professionalPackage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ProfessionalPackageFindUniqueArgs>(args: SelectSubset<T, ProfessionalPackageFindUniqueArgs<ExtArgs>>): Prisma__ProfessionalPackageClient<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ProfessionalPackage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ProfessionalPackageFindUniqueOrThrowArgs} args - Arguments to find a ProfessionalPackage
+     * @example
+     * // Get one ProfessionalPackage
+     * const professionalPackage = await prisma.professionalPackage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ProfessionalPackageFindUniqueOrThrowArgs>(args: SelectSubset<T, ProfessionalPackageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ProfessionalPackageClient<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProfessionalPackage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProfessionalPackageFindFirstArgs} args - Arguments to find a ProfessionalPackage
+     * @example
+     * // Get one ProfessionalPackage
+     * const professionalPackage = await prisma.professionalPackage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ProfessionalPackageFindFirstArgs>(args?: SelectSubset<T, ProfessionalPackageFindFirstArgs<ExtArgs>>): Prisma__ProfessionalPackageClient<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProfessionalPackage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProfessionalPackageFindFirstOrThrowArgs} args - Arguments to find a ProfessionalPackage
+     * @example
+     * // Get one ProfessionalPackage
+     * const professionalPackage = await prisma.professionalPackage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ProfessionalPackageFindFirstOrThrowArgs>(args?: SelectSubset<T, ProfessionalPackageFindFirstOrThrowArgs<ExtArgs>>): Prisma__ProfessionalPackageClient<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ProfessionalPackages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProfessionalPackageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ProfessionalPackages
+     * const professionalPackages = await prisma.professionalPackage.findMany()
+     * 
+     * // Get first 10 ProfessionalPackages
+     * const professionalPackages = await prisma.professionalPackage.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const professionalPackageWithIdOnly = await prisma.professionalPackage.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ProfessionalPackageFindManyArgs>(args?: SelectSubset<T, ProfessionalPackageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ProfessionalPackage.
+     * @param {ProfessionalPackageCreateArgs} args - Arguments to create a ProfessionalPackage.
+     * @example
+     * // Create one ProfessionalPackage
+     * const ProfessionalPackage = await prisma.professionalPackage.create({
+     *   data: {
+     *     // ... data to create a ProfessionalPackage
+     *   }
+     * })
+     * 
+     */
+    create<T extends ProfessionalPackageCreateArgs>(args: SelectSubset<T, ProfessionalPackageCreateArgs<ExtArgs>>): Prisma__ProfessionalPackageClient<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ProfessionalPackages.
+     * @param {ProfessionalPackageCreateManyArgs} args - Arguments to create many ProfessionalPackages.
+     * @example
+     * // Create many ProfessionalPackages
+     * const professionalPackage = await prisma.professionalPackage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ProfessionalPackageCreateManyArgs>(args?: SelectSubset<T, ProfessionalPackageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ProfessionalPackages and returns the data saved in the database.
+     * @param {ProfessionalPackageCreateManyAndReturnArgs} args - Arguments to create many ProfessionalPackages.
+     * @example
+     * // Create many ProfessionalPackages
+     * const professionalPackage = await prisma.professionalPackage.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ProfessionalPackages and only return the `id`
+     * const professionalPackageWithIdOnly = await prisma.professionalPackage.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ProfessionalPackageCreateManyAndReturnArgs>(args?: SelectSubset<T, ProfessionalPackageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ProfessionalPackage.
+     * @param {ProfessionalPackageDeleteArgs} args - Arguments to delete one ProfessionalPackage.
+     * @example
+     * // Delete one ProfessionalPackage
+     * const ProfessionalPackage = await prisma.professionalPackage.delete({
+     *   where: {
+     *     // ... filter to delete one ProfessionalPackage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ProfessionalPackageDeleteArgs>(args: SelectSubset<T, ProfessionalPackageDeleteArgs<ExtArgs>>): Prisma__ProfessionalPackageClient<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ProfessionalPackage.
+     * @param {ProfessionalPackageUpdateArgs} args - Arguments to update one ProfessionalPackage.
+     * @example
+     * // Update one ProfessionalPackage
+     * const professionalPackage = await prisma.professionalPackage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ProfessionalPackageUpdateArgs>(args: SelectSubset<T, ProfessionalPackageUpdateArgs<ExtArgs>>): Prisma__ProfessionalPackageClient<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ProfessionalPackages.
+     * @param {ProfessionalPackageDeleteManyArgs} args - Arguments to filter ProfessionalPackages to delete.
+     * @example
+     * // Delete a few ProfessionalPackages
+     * const { count } = await prisma.professionalPackage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ProfessionalPackageDeleteManyArgs>(args?: SelectSubset<T, ProfessionalPackageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ProfessionalPackages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProfessionalPackageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ProfessionalPackages
+     * const professionalPackage = await prisma.professionalPackage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ProfessionalPackageUpdateManyArgs>(args: SelectSubset<T, ProfessionalPackageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ProfessionalPackages and returns the data updated in the database.
+     * @param {ProfessionalPackageUpdateManyAndReturnArgs} args - Arguments to update many ProfessionalPackages.
+     * @example
+     * // Update many ProfessionalPackages
+     * const professionalPackage = await prisma.professionalPackage.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ProfessionalPackages and only return the `id`
+     * const professionalPackageWithIdOnly = await prisma.professionalPackage.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ProfessionalPackageUpdateManyAndReturnArgs>(args: SelectSubset<T, ProfessionalPackageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ProfessionalPackage.
+     * @param {ProfessionalPackageUpsertArgs} args - Arguments to update or create a ProfessionalPackage.
+     * @example
+     * // Update or create a ProfessionalPackage
+     * const professionalPackage = await prisma.professionalPackage.upsert({
+     *   create: {
+     *     // ... data to create a ProfessionalPackage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ProfessionalPackage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ProfessionalPackageUpsertArgs>(args: SelectSubset<T, ProfessionalPackageUpsertArgs<ExtArgs>>): Prisma__ProfessionalPackageClient<$Result.GetResult<Prisma.$ProfessionalPackagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ProfessionalPackages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProfessionalPackageCountArgs} args - Arguments to filter ProfessionalPackages to count.
+     * @example
+     * // Count the number of ProfessionalPackages
+     * const count = await prisma.professionalPackage.count({
+     *   where: {
+     *     // ... the filter for the ProfessionalPackages we want to count
+     *   }
+     * })
+    **/
+    count<T extends ProfessionalPackageCountArgs>(
+      args?: Subset<T, ProfessionalPackageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ProfessionalPackageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ProfessionalPackage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProfessionalPackageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ProfessionalPackageAggregateArgs>(args: Subset<T, ProfessionalPackageAggregateArgs>): Prisma.PrismaPromise<GetProfessionalPackageAggregateType<T>>
+
+    /**
+     * Group by ProfessionalPackage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProfessionalPackageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ProfessionalPackageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ProfessionalPackageGroupByArgs['orderBy'] }
+        : { orderBy?: ProfessionalPackageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ProfessionalPackageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetProfessionalPackageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ProfessionalPackage model
+   */
+  readonly fields: ProfessionalPackageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ProfessionalPackage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ProfessionalPackageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    professional<T extends ProfessionalProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfessionalProfileDefaultArgs<ExtArgs>>): Prisma__ProfessionalProfileClient<$Result.GetResult<Prisma.$ProfessionalProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    appointments<T extends ProfessionalPackage$appointmentsArgs<ExtArgs> = {}>(args?: Subset<T, ProfessionalPackage$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ProfessionalPackage model
+   */
+  interface ProfessionalPackageFieldRefs {
+    readonly id: FieldRef<"ProfessionalPackage", 'String'>
+    readonly professionalId: FieldRef<"ProfessionalPackage", 'String'>
+    readonly title: FieldRef<"ProfessionalPackage", 'String'>
+    readonly description: FieldRef<"ProfessionalPackage", 'String'>
+    readonly price: FieldRef<"ProfessionalPackage", 'Float'>
+    readonly includeBookingFee: FieldRef<"ProfessionalPackage", 'Boolean'>
+    readonly durationMinutes: FieldRef<"ProfessionalPackage", 'Int'>
+    readonly isActive: FieldRef<"ProfessionalPackage", 'Boolean'>
+    readonly createdAt: FieldRef<"ProfessionalPackage", 'DateTime'>
+    readonly updatedAt: FieldRef<"ProfessionalPackage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ProfessionalPackage findUnique
+   */
+  export type ProfessionalPackageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    /**
+     * Filter, which ProfessionalPackage to fetch.
+     */
+    where: ProfessionalPackageWhereUniqueInput
+  }
+
+  /**
+   * ProfessionalPackage findUniqueOrThrow
+   */
+  export type ProfessionalPackageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    /**
+     * Filter, which ProfessionalPackage to fetch.
+     */
+    where: ProfessionalPackageWhereUniqueInput
+  }
+
+  /**
+   * ProfessionalPackage findFirst
+   */
+  export type ProfessionalPackageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    /**
+     * Filter, which ProfessionalPackage to fetch.
+     */
+    where?: ProfessionalPackageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProfessionalPackages to fetch.
+     */
+    orderBy?: ProfessionalPackageOrderByWithRelationInput | ProfessionalPackageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProfessionalPackages.
+     */
+    cursor?: ProfessionalPackageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProfessionalPackages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProfessionalPackages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProfessionalPackages.
+     */
+    distinct?: ProfessionalPackageScalarFieldEnum | ProfessionalPackageScalarFieldEnum[]
+  }
+
+  /**
+   * ProfessionalPackage findFirstOrThrow
+   */
+  export type ProfessionalPackageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    /**
+     * Filter, which ProfessionalPackage to fetch.
+     */
+    where?: ProfessionalPackageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProfessionalPackages to fetch.
+     */
+    orderBy?: ProfessionalPackageOrderByWithRelationInput | ProfessionalPackageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProfessionalPackages.
+     */
+    cursor?: ProfessionalPackageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProfessionalPackages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProfessionalPackages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProfessionalPackages.
+     */
+    distinct?: ProfessionalPackageScalarFieldEnum | ProfessionalPackageScalarFieldEnum[]
+  }
+
+  /**
+   * ProfessionalPackage findMany
+   */
+  export type ProfessionalPackageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    /**
+     * Filter, which ProfessionalPackages to fetch.
+     */
+    where?: ProfessionalPackageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProfessionalPackages to fetch.
+     */
+    orderBy?: ProfessionalPackageOrderByWithRelationInput | ProfessionalPackageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ProfessionalPackages.
+     */
+    cursor?: ProfessionalPackageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProfessionalPackages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProfessionalPackages.
+     */
+    skip?: number
+    distinct?: ProfessionalPackageScalarFieldEnum | ProfessionalPackageScalarFieldEnum[]
+  }
+
+  /**
+   * ProfessionalPackage create
+   */
+  export type ProfessionalPackageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ProfessionalPackage.
+     */
+    data: XOR<ProfessionalPackageCreateInput, ProfessionalPackageUncheckedCreateInput>
+  }
+
+  /**
+   * ProfessionalPackage createMany
+   */
+  export type ProfessionalPackageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ProfessionalPackages.
+     */
+    data: ProfessionalPackageCreateManyInput | ProfessionalPackageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ProfessionalPackage createManyAndReturn
+   */
+  export type ProfessionalPackageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * The data used to create many ProfessionalPackages.
+     */
+    data: ProfessionalPackageCreateManyInput | ProfessionalPackageCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ProfessionalPackage update
+   */
+  export type ProfessionalPackageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ProfessionalPackage.
+     */
+    data: XOR<ProfessionalPackageUpdateInput, ProfessionalPackageUncheckedUpdateInput>
+    /**
+     * Choose, which ProfessionalPackage to update.
+     */
+    where: ProfessionalPackageWhereUniqueInput
+  }
+
+  /**
+   * ProfessionalPackage updateMany
+   */
+  export type ProfessionalPackageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ProfessionalPackages.
+     */
+    data: XOR<ProfessionalPackageUpdateManyMutationInput, ProfessionalPackageUncheckedUpdateManyInput>
+    /**
+     * Filter which ProfessionalPackages to update
+     */
+    where?: ProfessionalPackageWhereInput
+    /**
+     * Limit how many ProfessionalPackages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProfessionalPackage updateManyAndReturn
+   */
+  export type ProfessionalPackageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * The data used to update ProfessionalPackages.
+     */
+    data: XOR<ProfessionalPackageUpdateManyMutationInput, ProfessionalPackageUncheckedUpdateManyInput>
+    /**
+     * Filter which ProfessionalPackages to update
+     */
+    where?: ProfessionalPackageWhereInput
+    /**
+     * Limit how many ProfessionalPackages to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ProfessionalPackage upsert
+   */
+  export type ProfessionalPackageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ProfessionalPackage to update in case it exists.
+     */
+    where: ProfessionalPackageWhereUniqueInput
+    /**
+     * In case the ProfessionalPackage found by the `where` argument doesn't exist, create a new ProfessionalPackage with this data.
+     */
+    create: XOR<ProfessionalPackageCreateInput, ProfessionalPackageUncheckedCreateInput>
+    /**
+     * In case the ProfessionalPackage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ProfessionalPackageUpdateInput, ProfessionalPackageUncheckedUpdateInput>
+  }
+
+  /**
+   * ProfessionalPackage delete
+   */
+  export type ProfessionalPackageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
+    /**
+     * Filter which ProfessionalPackage to delete.
+     */
+    where: ProfessionalPackageWhereUniqueInput
+  }
+
+  /**
+   * ProfessionalPackage deleteMany
+   */
+  export type ProfessionalPackageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProfessionalPackages to delete
+     */
+    where?: ProfessionalPackageWhereInput
+    /**
+     * Limit how many ProfessionalPackages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProfessionalPackage.appointments
+   */
+  export type ProfessionalPackage$appointmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Appointment
+     */
+    select?: AppointmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Appointment
+     */
+    omit?: AppointmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AppointmentInclude<ExtArgs> | null
+    where?: AppointmentWhereInput
+    orderBy?: AppointmentOrderByWithRelationInput | AppointmentOrderByWithRelationInput[]
+    cursor?: AppointmentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AppointmentScalarFieldEnum | AppointmentScalarFieldEnum[]
+  }
+
+  /**
+   * ProfessionalPackage without action
+   */
+  export type ProfessionalPackageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfessionalPackage
+     */
+    select?: ProfessionalPackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfessionalPackage
+     */
+    omit?: ProfessionalPackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalPackageInclude<ExtArgs> | null
   }
 
 
@@ -30392,11 +31812,30 @@ export namespace Prisma {
     paymentMethod: 'paymentMethod',
     paymentStatus: 'paymentStatus',
     totalAmount: 'totalAmount',
+    packageId: 'packageId',
+    packageName: 'packageName',
+    packagePrice: 'packagePrice',
     completedAt: 'completedAt',
     createdAt: 'createdAt'
   };
 
   export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
+
+
+  export const ProfessionalPackageScalarFieldEnum: {
+    id: 'id',
+    professionalId: 'professionalId',
+    title: 'title',
+    description: 'description',
+    price: 'price',
+    includeBookingFee: 'includeBookingFee',
+    durationMinutes: 'durationMinutes',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ProfessionalPackageScalarFieldEnum = (typeof ProfessionalPackageScalarFieldEnum)[keyof typeof ProfessionalPackageScalarFieldEnum]
 
 
   export const AppointmentMessageScalarFieldEnum: {
@@ -31025,6 +32464,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionListRelationFilter
     emergencySOSs?: EmergencySOSListRelationFilter
     reviews?: ReviewListRelationFilter
+    packages?: ProfessionalPackageListRelationFilter
     elderHomePosts?: ElderHomePostListRelationFilter
     elderHomeServices?: ElderHomeServiceListRelationFilter
     walletTransactions?: WalletTransactionListRelationFilter
@@ -31075,6 +32515,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionOrderByRelationAggregateInput
     emergencySOSs?: EmergencySOSOrderByRelationAggregateInput
     reviews?: ReviewOrderByRelationAggregateInput
+    packages?: ProfessionalPackageOrderByRelationAggregateInput
     elderHomePosts?: ElderHomePostOrderByRelationAggregateInput
     elderHomeServices?: ElderHomeServiceOrderByRelationAggregateInput
     walletTransactions?: WalletTransactionOrderByRelationAggregateInput
@@ -31128,6 +32569,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionListRelationFilter
     emergencySOSs?: EmergencySOSListRelationFilter
     reviews?: ReviewListRelationFilter
+    packages?: ProfessionalPackageListRelationFilter
     elderHomePosts?: ElderHomePostListRelationFilter
     elderHomeServices?: ElderHomeServiceListRelationFilter
     walletTransactions?: WalletTransactionListRelationFilter
@@ -31428,10 +32870,14 @@ export namespace Prisma {
     paymentMethod?: StringNullableFilter<"Appointment"> | string | null
     paymentStatus?: StringFilter<"Appointment"> | string
     totalAmount?: FloatFilter<"Appointment"> | number
+    packageId?: StringNullableFilter<"Appointment"> | string | null
+    packageName?: StringNullableFilter<"Appointment"> | string | null
+    packagePrice?: FloatNullableFilter<"Appointment"> | number | null
     completedAt?: DateTimeNullableFilter<"Appointment"> | Date | string | null
     createdAt?: DateTimeFilter<"Appointment"> | Date | string
     patient?: XOR<PatientProfileScalarRelationFilter, PatientProfileWhereInput>
     professional?: XOR<ProfessionalProfileScalarRelationFilter, ProfessionalProfileWhereInput>
+    package?: XOR<ProfessionalPackageNullableScalarRelationFilter, ProfessionalPackageWhereInput> | null
     prescriptions?: PrescriptionListRelationFilter
     messages?: AppointmentMessageListRelationFilter
   }
@@ -31454,10 +32900,14 @@ export namespace Prisma {
     paymentMethod?: SortOrderInput | SortOrder
     paymentStatus?: SortOrder
     totalAmount?: SortOrder
+    packageId?: SortOrderInput | SortOrder
+    packageName?: SortOrderInput | SortOrder
+    packagePrice?: SortOrderInput | SortOrder
     completedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     patient?: PatientProfileOrderByWithRelationInput
     professional?: ProfessionalProfileOrderByWithRelationInput
+    package?: ProfessionalPackageOrderByWithRelationInput
     prescriptions?: PrescriptionOrderByRelationAggregateInput
     messages?: AppointmentMessageOrderByRelationAggregateInput
   }
@@ -31483,10 +32933,14 @@ export namespace Prisma {
     paymentMethod?: StringNullableFilter<"Appointment"> | string | null
     paymentStatus?: StringFilter<"Appointment"> | string
     totalAmount?: FloatFilter<"Appointment"> | number
+    packageId?: StringNullableFilter<"Appointment"> | string | null
+    packageName?: StringNullableFilter<"Appointment"> | string | null
+    packagePrice?: FloatNullableFilter<"Appointment"> | number | null
     completedAt?: DateTimeNullableFilter<"Appointment"> | Date | string | null
     createdAt?: DateTimeFilter<"Appointment"> | Date | string
     patient?: XOR<PatientProfileScalarRelationFilter, PatientProfileWhereInput>
     professional?: XOR<ProfessionalProfileScalarRelationFilter, ProfessionalProfileWhereInput>
+    package?: XOR<ProfessionalPackageNullableScalarRelationFilter, ProfessionalPackageWhereInput> | null
     prescriptions?: PrescriptionListRelationFilter
     messages?: AppointmentMessageListRelationFilter
   }, "id">
@@ -31509,6 +32963,9 @@ export namespace Prisma {
     paymentMethod?: SortOrderInput | SortOrder
     paymentStatus?: SortOrder
     totalAmount?: SortOrder
+    packageId?: SortOrderInput | SortOrder
+    packageName?: SortOrderInput | SortOrder
+    packagePrice?: SortOrderInput | SortOrder
     completedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: AppointmentCountOrderByAggregateInput
@@ -31539,8 +32996,96 @@ export namespace Prisma {
     paymentMethod?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
     paymentStatus?: StringWithAggregatesFilter<"Appointment"> | string
     totalAmount?: FloatWithAggregatesFilter<"Appointment"> | number
+    packageId?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
+    packageName?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
+    packagePrice?: FloatNullableWithAggregatesFilter<"Appointment"> | number | null
     completedAt?: DateTimeNullableWithAggregatesFilter<"Appointment"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Appointment"> | Date | string
+  }
+
+  export type ProfessionalPackageWhereInput = {
+    AND?: ProfessionalPackageWhereInput | ProfessionalPackageWhereInput[]
+    OR?: ProfessionalPackageWhereInput[]
+    NOT?: ProfessionalPackageWhereInput | ProfessionalPackageWhereInput[]
+    id?: StringFilter<"ProfessionalPackage"> | string
+    professionalId?: StringFilter<"ProfessionalPackage"> | string
+    title?: StringFilter<"ProfessionalPackage"> | string
+    description?: StringNullableFilter<"ProfessionalPackage"> | string | null
+    price?: FloatFilter<"ProfessionalPackage"> | number
+    includeBookingFee?: BoolFilter<"ProfessionalPackage"> | boolean
+    durationMinutes?: IntNullableFilter<"ProfessionalPackage"> | number | null
+    isActive?: BoolFilter<"ProfessionalPackage"> | boolean
+    createdAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
+    updatedAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
+    professional?: XOR<ProfessionalProfileScalarRelationFilter, ProfessionalProfileWhereInput>
+    appointments?: AppointmentListRelationFilter
+  }
+
+  export type ProfessionalPackageOrderByWithRelationInput = {
+    id?: SortOrder
+    professionalId?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    price?: SortOrder
+    includeBookingFee?: SortOrder
+    durationMinutes?: SortOrderInput | SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    professional?: ProfessionalProfileOrderByWithRelationInput
+    appointments?: AppointmentOrderByRelationAggregateInput
+  }
+
+  export type ProfessionalPackageWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ProfessionalPackageWhereInput | ProfessionalPackageWhereInput[]
+    OR?: ProfessionalPackageWhereInput[]
+    NOT?: ProfessionalPackageWhereInput | ProfessionalPackageWhereInput[]
+    professionalId?: StringFilter<"ProfessionalPackage"> | string
+    title?: StringFilter<"ProfessionalPackage"> | string
+    description?: StringNullableFilter<"ProfessionalPackage"> | string | null
+    price?: FloatFilter<"ProfessionalPackage"> | number
+    includeBookingFee?: BoolFilter<"ProfessionalPackage"> | boolean
+    durationMinutes?: IntNullableFilter<"ProfessionalPackage"> | number | null
+    isActive?: BoolFilter<"ProfessionalPackage"> | boolean
+    createdAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
+    updatedAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
+    professional?: XOR<ProfessionalProfileScalarRelationFilter, ProfessionalProfileWhereInput>
+    appointments?: AppointmentListRelationFilter
+  }, "id">
+
+  export type ProfessionalPackageOrderByWithAggregationInput = {
+    id?: SortOrder
+    professionalId?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    price?: SortOrder
+    includeBookingFee?: SortOrder
+    durationMinutes?: SortOrderInput | SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ProfessionalPackageCountOrderByAggregateInput
+    _avg?: ProfessionalPackageAvgOrderByAggregateInput
+    _max?: ProfessionalPackageMaxOrderByAggregateInput
+    _min?: ProfessionalPackageMinOrderByAggregateInput
+    _sum?: ProfessionalPackageSumOrderByAggregateInput
+  }
+
+  export type ProfessionalPackageScalarWhereWithAggregatesInput = {
+    AND?: ProfessionalPackageScalarWhereWithAggregatesInput | ProfessionalPackageScalarWhereWithAggregatesInput[]
+    OR?: ProfessionalPackageScalarWhereWithAggregatesInput[]
+    NOT?: ProfessionalPackageScalarWhereWithAggregatesInput | ProfessionalPackageScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ProfessionalPackage"> | string
+    professionalId?: StringWithAggregatesFilter<"ProfessionalPackage"> | string
+    title?: StringWithAggregatesFilter<"ProfessionalPackage"> | string
+    description?: StringNullableWithAggregatesFilter<"ProfessionalPackage"> | string | null
+    price?: FloatWithAggregatesFilter<"ProfessionalPackage"> | number
+    includeBookingFee?: BoolWithAggregatesFilter<"ProfessionalPackage"> | boolean
+    durationMinutes?: IntNullableWithAggregatesFilter<"ProfessionalPackage"> | number | null
+    isActive?: BoolWithAggregatesFilter<"ProfessionalPackage"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"ProfessionalPackage"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ProfessionalPackage"> | Date | string
   }
 
   export type AppointmentMessageWhereInput = {
@@ -32985,6 +34530,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSCreateNestedManyWithoutParamedicInput
     reviews?: ReviewCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionCreateNestedManyWithoutProfessionalInput
@@ -33034,6 +34580,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSUncheckedCreateNestedManyWithoutParamedicInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceUncheckedCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutProfessionalInput
@@ -33083,6 +34630,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUpdateManyWithoutProfessionalNestedInput
@@ -33132,6 +34680,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUncheckedUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUncheckedUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -33485,10 +35034,13 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     patient: PatientProfileCreateNestedOneWithoutAppointmentsInput
     professional: ProfessionalProfileCreateNestedOneWithoutAppointmentsInput
+    package?: ProfessionalPackageCreateNestedOneWithoutAppointmentsInput
     prescriptions?: PrescriptionCreateNestedManyWithoutAppointmentInput
     messages?: AppointmentMessageCreateNestedManyWithoutAppointmentInput
   }
@@ -33511,6 +35063,9 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageId?: string | null
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutAppointmentInput
@@ -33533,10 +35088,13 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     patient?: PatientProfileUpdateOneRequiredWithoutAppointmentsNestedInput
     professional?: ProfessionalProfileUpdateOneRequiredWithoutAppointmentsNestedInput
+    package?: ProfessionalPackageUpdateOneWithoutAppointmentsNestedInput
     prescriptions?: PrescriptionUpdateManyWithoutAppointmentNestedInput
     messages?: AppointmentMessageUpdateManyWithoutAppointmentNestedInput
   }
@@ -33559,6 +35117,9 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageId?: NullableStringFieldUpdateOperationsInput | string | null
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -33583,6 +35144,9 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageId?: string | null
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
   }
@@ -33603,6 +35167,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33625,8 +35191,105 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageId?: NullableStringFieldUpdateOperationsInput | string | null
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProfessionalPackageCreateInput = {
+    id?: string
+    title: string
+    description?: string | null
+    price?: number
+    includeBookingFee?: boolean
+    durationMinutes?: number | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    professional: ProfessionalProfileCreateNestedOneWithoutPackagesInput
+    appointments?: AppointmentCreateNestedManyWithoutPackageInput
+  }
+
+  export type ProfessionalPackageUncheckedCreateInput = {
+    id?: string
+    professionalId: string
+    title: string
+    description?: string | null
+    price?: number
+    includeBookingFee?: boolean
+    durationMinutes?: number | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutPackageInput
+  }
+
+  export type ProfessionalPackageUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: FloatFieldUpdateOperationsInput | number
+    includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
+    durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    professional?: ProfessionalProfileUpdateOneRequiredWithoutPackagesNestedInput
+    appointments?: AppointmentUpdateManyWithoutPackageNestedInput
+  }
+
+  export type ProfessionalPackageUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    professionalId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: FloatFieldUpdateOperationsInput | number
+    includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
+    durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointments?: AppointmentUncheckedUpdateManyWithoutPackageNestedInput
+  }
+
+  export type ProfessionalPackageCreateManyInput = {
+    id?: string
+    professionalId: string
+    title: string
+    description?: string | null
+    price?: number
+    includeBookingFee?: boolean
+    durationMinutes?: number | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProfessionalPackageUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: FloatFieldUpdateOperationsInput | number
+    includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
+    durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProfessionalPackageUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    professionalId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: FloatFieldUpdateOperationsInput | number
+    includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
+    durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AppointmentMessageCreateInput = {
@@ -35210,6 +36873,12 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+  export type ProfessionalPackageListRelationFilter = {
+    every?: ProfessionalPackageWhereInput
+    some?: ProfessionalPackageWhereInput
+    none?: ProfessionalPackageWhereInput
+  }
+
   export type ElderHomePostListRelationFilter = {
     every?: ElderHomePostWhereInput
     some?: ElderHomePostWhereInput
@@ -35232,6 +36901,10 @@ export namespace Prisma {
     every?: PayoutRequestWhereInput
     some?: PayoutRequestWhereInput
     none?: PayoutRequestWhereInput
+  }
+
+  export type ProfessionalPackageOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type ElderHomePostOrderByRelationAggregateInput = {
@@ -35580,6 +37253,11 @@ export namespace Prisma {
     isNot?: ProfessionalProfileWhereInput
   }
 
+  export type ProfessionalPackageNullableScalarRelationFilter = {
+    is?: ProfessionalPackageWhereInput | null
+    isNot?: ProfessionalPackageWhereInput | null
+  }
+
   export type AppointmentMessageListRelationFilter = {
     every?: AppointmentMessageWhereInput
     some?: AppointmentMessageWhereInput
@@ -35608,6 +37286,9 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     paymentStatus?: SortOrder
     totalAmount?: SortOrder
+    packageId?: SortOrder
+    packageName?: SortOrder
+    packagePrice?: SortOrder
     completedAt?: SortOrder
     createdAt?: SortOrder
   }
@@ -35618,6 +37299,7 @@ export namespace Prisma {
     bookedAtLat?: SortOrder
     bookedAtLng?: SortOrder
     totalAmount?: SortOrder
+    packagePrice?: SortOrder
   }
 
   export type AppointmentMaxOrderByAggregateInput = {
@@ -35638,6 +37320,9 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     paymentStatus?: SortOrder
     totalAmount?: SortOrder
+    packageId?: SortOrder
+    packageName?: SortOrder
+    packagePrice?: SortOrder
     completedAt?: SortOrder
     createdAt?: SortOrder
   }
@@ -35660,6 +37345,9 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     paymentStatus?: SortOrder
     totalAmount?: SortOrder
+    packageId?: SortOrder
+    packageName?: SortOrder
+    packagePrice?: SortOrder
     completedAt?: SortOrder
     createdAt?: SortOrder
   }
@@ -35670,6 +37358,56 @@ export namespace Prisma {
     bookedAtLat?: SortOrder
     bookedAtLng?: SortOrder
     totalAmount?: SortOrder
+    packagePrice?: SortOrder
+  }
+
+  export type ProfessionalPackageCountOrderByAggregateInput = {
+    id?: SortOrder
+    professionalId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    price?: SortOrder
+    includeBookingFee?: SortOrder
+    durationMinutes?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ProfessionalPackageAvgOrderByAggregateInput = {
+    price?: SortOrder
+    durationMinutes?: SortOrder
+  }
+
+  export type ProfessionalPackageMaxOrderByAggregateInput = {
+    id?: SortOrder
+    professionalId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    price?: SortOrder
+    includeBookingFee?: SortOrder
+    durationMinutes?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ProfessionalPackageMinOrderByAggregateInput = {
+    id?: SortOrder
+    professionalId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    price?: SortOrder
+    includeBookingFee?: SortOrder
+    durationMinutes?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ProfessionalPackageSumOrderByAggregateInput = {
+    price?: SortOrder
+    durationMinutes?: SortOrder
   }
 
   export type AppointmentScalarRelationFilter = {
@@ -36826,6 +38564,13 @@ export namespace Prisma {
     connect?: ReviewWhereUniqueInput | ReviewWhereUniqueInput[]
   }
 
+  export type ProfessionalPackageCreateNestedManyWithoutProfessionalInput = {
+    create?: XOR<ProfessionalPackageCreateWithoutProfessionalInput, ProfessionalPackageUncheckedCreateWithoutProfessionalInput> | ProfessionalPackageCreateWithoutProfessionalInput[] | ProfessionalPackageUncheckedCreateWithoutProfessionalInput[]
+    connectOrCreate?: ProfessionalPackageCreateOrConnectWithoutProfessionalInput | ProfessionalPackageCreateOrConnectWithoutProfessionalInput[]
+    createMany?: ProfessionalPackageCreateManyProfessionalInputEnvelope
+    connect?: ProfessionalPackageWhereUniqueInput | ProfessionalPackageWhereUniqueInput[]
+  }
+
   export type ElderHomePostCreateNestedManyWithoutElderHomeInput = {
     create?: XOR<ElderHomePostCreateWithoutElderHomeInput, ElderHomePostUncheckedCreateWithoutElderHomeInput> | ElderHomePostCreateWithoutElderHomeInput[] | ElderHomePostUncheckedCreateWithoutElderHomeInput[]
     connectOrCreate?: ElderHomePostCreateOrConnectWithoutElderHomeInput | ElderHomePostCreateOrConnectWithoutElderHomeInput[]
@@ -36880,6 +38625,13 @@ export namespace Prisma {
     connectOrCreate?: ReviewCreateOrConnectWithoutProfessionalInput | ReviewCreateOrConnectWithoutProfessionalInput[]
     createMany?: ReviewCreateManyProfessionalInputEnvelope
     connect?: ReviewWhereUniqueInput | ReviewWhereUniqueInput[]
+  }
+
+  export type ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput = {
+    create?: XOR<ProfessionalPackageCreateWithoutProfessionalInput, ProfessionalPackageUncheckedCreateWithoutProfessionalInput> | ProfessionalPackageCreateWithoutProfessionalInput[] | ProfessionalPackageUncheckedCreateWithoutProfessionalInput[]
+    connectOrCreate?: ProfessionalPackageCreateOrConnectWithoutProfessionalInput | ProfessionalPackageCreateOrConnectWithoutProfessionalInput[]
+    createMany?: ProfessionalPackageCreateManyProfessionalInputEnvelope
+    connect?: ProfessionalPackageWhereUniqueInput | ProfessionalPackageWhereUniqueInput[]
   }
 
   export type ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput = {
@@ -37006,6 +38758,20 @@ export namespace Prisma {
     deleteMany?: ReviewScalarWhereInput | ReviewScalarWhereInput[]
   }
 
+  export type ProfessionalPackageUpdateManyWithoutProfessionalNestedInput = {
+    create?: XOR<ProfessionalPackageCreateWithoutProfessionalInput, ProfessionalPackageUncheckedCreateWithoutProfessionalInput> | ProfessionalPackageCreateWithoutProfessionalInput[] | ProfessionalPackageUncheckedCreateWithoutProfessionalInput[]
+    connectOrCreate?: ProfessionalPackageCreateOrConnectWithoutProfessionalInput | ProfessionalPackageCreateOrConnectWithoutProfessionalInput[]
+    upsert?: ProfessionalPackageUpsertWithWhereUniqueWithoutProfessionalInput | ProfessionalPackageUpsertWithWhereUniqueWithoutProfessionalInput[]
+    createMany?: ProfessionalPackageCreateManyProfessionalInputEnvelope
+    set?: ProfessionalPackageWhereUniqueInput | ProfessionalPackageWhereUniqueInput[]
+    disconnect?: ProfessionalPackageWhereUniqueInput | ProfessionalPackageWhereUniqueInput[]
+    delete?: ProfessionalPackageWhereUniqueInput | ProfessionalPackageWhereUniqueInput[]
+    connect?: ProfessionalPackageWhereUniqueInput | ProfessionalPackageWhereUniqueInput[]
+    update?: ProfessionalPackageUpdateWithWhereUniqueWithoutProfessionalInput | ProfessionalPackageUpdateWithWhereUniqueWithoutProfessionalInput[]
+    updateMany?: ProfessionalPackageUpdateManyWithWhereWithoutProfessionalInput | ProfessionalPackageUpdateManyWithWhereWithoutProfessionalInput[]
+    deleteMany?: ProfessionalPackageScalarWhereInput | ProfessionalPackageScalarWhereInput[]
+  }
+
   export type ElderHomePostUpdateManyWithoutElderHomeNestedInput = {
     create?: XOR<ElderHomePostCreateWithoutElderHomeInput, ElderHomePostUncheckedCreateWithoutElderHomeInput> | ElderHomePostCreateWithoutElderHomeInput[] | ElderHomePostUncheckedCreateWithoutElderHomeInput[]
     connectOrCreate?: ElderHomePostCreateOrConnectWithoutElderHomeInput | ElderHomePostCreateOrConnectWithoutElderHomeInput[]
@@ -37116,6 +38882,20 @@ export namespace Prisma {
     update?: ReviewUpdateWithWhereUniqueWithoutProfessionalInput | ReviewUpdateWithWhereUniqueWithoutProfessionalInput[]
     updateMany?: ReviewUpdateManyWithWhereWithoutProfessionalInput | ReviewUpdateManyWithWhereWithoutProfessionalInput[]
     deleteMany?: ReviewScalarWhereInput | ReviewScalarWhereInput[]
+  }
+
+  export type ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput = {
+    create?: XOR<ProfessionalPackageCreateWithoutProfessionalInput, ProfessionalPackageUncheckedCreateWithoutProfessionalInput> | ProfessionalPackageCreateWithoutProfessionalInput[] | ProfessionalPackageUncheckedCreateWithoutProfessionalInput[]
+    connectOrCreate?: ProfessionalPackageCreateOrConnectWithoutProfessionalInput | ProfessionalPackageCreateOrConnectWithoutProfessionalInput[]
+    upsert?: ProfessionalPackageUpsertWithWhereUniqueWithoutProfessionalInput | ProfessionalPackageUpsertWithWhereUniqueWithoutProfessionalInput[]
+    createMany?: ProfessionalPackageCreateManyProfessionalInputEnvelope
+    set?: ProfessionalPackageWhereUniqueInput | ProfessionalPackageWhereUniqueInput[]
+    disconnect?: ProfessionalPackageWhereUniqueInput | ProfessionalPackageWhereUniqueInput[]
+    delete?: ProfessionalPackageWhereUniqueInput | ProfessionalPackageWhereUniqueInput[]
+    connect?: ProfessionalPackageWhereUniqueInput | ProfessionalPackageWhereUniqueInput[]
+    update?: ProfessionalPackageUpdateWithWhereUniqueWithoutProfessionalInput | ProfessionalPackageUpdateWithWhereUniqueWithoutProfessionalInput[]
+    updateMany?: ProfessionalPackageUpdateManyWithWhereWithoutProfessionalInput | ProfessionalPackageUpdateManyWithWhereWithoutProfessionalInput[]
+    deleteMany?: ProfessionalPackageScalarWhereInput | ProfessionalPackageScalarWhereInput[]
   }
 
   export type ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput = {
@@ -37298,6 +39078,12 @@ export namespace Prisma {
     connect?: ProfessionalProfileWhereUniqueInput
   }
 
+  export type ProfessionalPackageCreateNestedOneWithoutAppointmentsInput = {
+    create?: XOR<ProfessionalPackageCreateWithoutAppointmentsInput, ProfessionalPackageUncheckedCreateWithoutAppointmentsInput>
+    connectOrCreate?: ProfessionalPackageCreateOrConnectWithoutAppointmentsInput
+    connect?: ProfessionalPackageWhereUniqueInput
+  }
+
   export type PrescriptionCreateNestedManyWithoutAppointmentInput = {
     create?: XOR<PrescriptionCreateWithoutAppointmentInput, PrescriptionUncheckedCreateWithoutAppointmentInput> | PrescriptionCreateWithoutAppointmentInput[] | PrescriptionUncheckedCreateWithoutAppointmentInput[]
     connectOrCreate?: PrescriptionCreateOrConnectWithoutAppointmentInput | PrescriptionCreateOrConnectWithoutAppointmentInput[]
@@ -37340,6 +39126,16 @@ export namespace Prisma {
     upsert?: ProfessionalProfileUpsertWithoutAppointmentsInput
     connect?: ProfessionalProfileWhereUniqueInput
     update?: XOR<XOR<ProfessionalProfileUpdateToOneWithWhereWithoutAppointmentsInput, ProfessionalProfileUpdateWithoutAppointmentsInput>, ProfessionalProfileUncheckedUpdateWithoutAppointmentsInput>
+  }
+
+  export type ProfessionalPackageUpdateOneWithoutAppointmentsNestedInput = {
+    create?: XOR<ProfessionalPackageCreateWithoutAppointmentsInput, ProfessionalPackageUncheckedCreateWithoutAppointmentsInput>
+    connectOrCreate?: ProfessionalPackageCreateOrConnectWithoutAppointmentsInput
+    upsert?: ProfessionalPackageUpsertWithoutAppointmentsInput
+    disconnect?: ProfessionalPackageWhereInput | boolean
+    delete?: ProfessionalPackageWhereInput | boolean
+    connect?: ProfessionalPackageWhereUniqueInput
+    update?: XOR<XOR<ProfessionalPackageUpdateToOneWithWhereWithoutAppointmentsInput, ProfessionalPackageUpdateWithoutAppointmentsInput>, ProfessionalPackageUncheckedUpdateWithoutAppointmentsInput>
   }
 
   export type PrescriptionUpdateManyWithoutAppointmentNestedInput = {
@@ -37396,6 +39192,62 @@ export namespace Prisma {
     update?: AppointmentMessageUpdateWithWhereUniqueWithoutAppointmentInput | AppointmentMessageUpdateWithWhereUniqueWithoutAppointmentInput[]
     updateMany?: AppointmentMessageUpdateManyWithWhereWithoutAppointmentInput | AppointmentMessageUpdateManyWithWhereWithoutAppointmentInput[]
     deleteMany?: AppointmentMessageScalarWhereInput | AppointmentMessageScalarWhereInput[]
+  }
+
+  export type ProfessionalProfileCreateNestedOneWithoutPackagesInput = {
+    create?: XOR<ProfessionalProfileCreateWithoutPackagesInput, ProfessionalProfileUncheckedCreateWithoutPackagesInput>
+    connectOrCreate?: ProfessionalProfileCreateOrConnectWithoutPackagesInput
+    connect?: ProfessionalProfileWhereUniqueInput
+  }
+
+  export type AppointmentCreateNestedManyWithoutPackageInput = {
+    create?: XOR<AppointmentCreateWithoutPackageInput, AppointmentUncheckedCreateWithoutPackageInput> | AppointmentCreateWithoutPackageInput[] | AppointmentUncheckedCreateWithoutPackageInput[]
+    connectOrCreate?: AppointmentCreateOrConnectWithoutPackageInput | AppointmentCreateOrConnectWithoutPackageInput[]
+    createMany?: AppointmentCreateManyPackageInputEnvelope
+    connect?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+  }
+
+  export type AppointmentUncheckedCreateNestedManyWithoutPackageInput = {
+    create?: XOR<AppointmentCreateWithoutPackageInput, AppointmentUncheckedCreateWithoutPackageInput> | AppointmentCreateWithoutPackageInput[] | AppointmentUncheckedCreateWithoutPackageInput[]
+    connectOrCreate?: AppointmentCreateOrConnectWithoutPackageInput | AppointmentCreateOrConnectWithoutPackageInput[]
+    createMany?: AppointmentCreateManyPackageInputEnvelope
+    connect?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+  }
+
+  export type ProfessionalProfileUpdateOneRequiredWithoutPackagesNestedInput = {
+    create?: XOR<ProfessionalProfileCreateWithoutPackagesInput, ProfessionalProfileUncheckedCreateWithoutPackagesInput>
+    connectOrCreate?: ProfessionalProfileCreateOrConnectWithoutPackagesInput
+    upsert?: ProfessionalProfileUpsertWithoutPackagesInput
+    connect?: ProfessionalProfileWhereUniqueInput
+    update?: XOR<XOR<ProfessionalProfileUpdateToOneWithWhereWithoutPackagesInput, ProfessionalProfileUpdateWithoutPackagesInput>, ProfessionalProfileUncheckedUpdateWithoutPackagesInput>
+  }
+
+  export type AppointmentUpdateManyWithoutPackageNestedInput = {
+    create?: XOR<AppointmentCreateWithoutPackageInput, AppointmentUncheckedCreateWithoutPackageInput> | AppointmentCreateWithoutPackageInput[] | AppointmentUncheckedCreateWithoutPackageInput[]
+    connectOrCreate?: AppointmentCreateOrConnectWithoutPackageInput | AppointmentCreateOrConnectWithoutPackageInput[]
+    upsert?: AppointmentUpsertWithWhereUniqueWithoutPackageInput | AppointmentUpsertWithWhereUniqueWithoutPackageInput[]
+    createMany?: AppointmentCreateManyPackageInputEnvelope
+    set?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+    disconnect?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+    delete?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+    connect?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+    update?: AppointmentUpdateWithWhereUniqueWithoutPackageInput | AppointmentUpdateWithWhereUniqueWithoutPackageInput[]
+    updateMany?: AppointmentUpdateManyWithWhereWithoutPackageInput | AppointmentUpdateManyWithWhereWithoutPackageInput[]
+    deleteMany?: AppointmentScalarWhereInput | AppointmentScalarWhereInput[]
+  }
+
+  export type AppointmentUncheckedUpdateManyWithoutPackageNestedInput = {
+    create?: XOR<AppointmentCreateWithoutPackageInput, AppointmentUncheckedCreateWithoutPackageInput> | AppointmentCreateWithoutPackageInput[] | AppointmentUncheckedCreateWithoutPackageInput[]
+    connectOrCreate?: AppointmentCreateOrConnectWithoutPackageInput | AppointmentCreateOrConnectWithoutPackageInput[]
+    upsert?: AppointmentUpsertWithWhereUniqueWithoutPackageInput | AppointmentUpsertWithWhereUniqueWithoutPackageInput[]
+    createMany?: AppointmentCreateManyPackageInputEnvelope
+    set?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+    disconnect?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+    delete?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+    connect?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+    update?: AppointmentUpdateWithWhereUniqueWithoutPackageInput | AppointmentUpdateWithWhereUniqueWithoutPackageInput[]
+    updateMany?: AppointmentUpdateManyWithWhereWithoutPackageInput | AppointmentUpdateManyWithWhereWithoutPackageInput[]
+    deleteMany?: AppointmentScalarWhereInput | AppointmentScalarWhereInput[]
   }
 
   export type AppointmentCreateNestedOneWithoutMessagesInput = {
@@ -38248,6 +40100,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSCreateNestedManyWithoutParamedicInput
     reviews?: ReviewCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionCreateNestedManyWithoutProfessionalInput
@@ -38296,6 +40149,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSUncheckedCreateNestedManyWithoutParamedicInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceUncheckedCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutProfessionalInput
@@ -38521,6 +40375,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUpdateManyWithoutProfessionalNestedInput
@@ -38569,6 +40424,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUncheckedUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUncheckedUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -38851,9 +40707,12 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     professional: ProfessionalProfileCreateNestedOneWithoutAppointmentsInput
+    package?: ProfessionalPackageCreateNestedOneWithoutAppointmentsInput
     prescriptions?: PrescriptionCreateNestedManyWithoutAppointmentInput
     messages?: AppointmentMessageCreateNestedManyWithoutAppointmentInput
   }
@@ -38875,6 +40734,9 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageId?: string | null
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutAppointmentInput
@@ -39111,6 +40973,9 @@ export namespace Prisma {
     paymentMethod?: StringNullableFilter<"Appointment"> | string | null
     paymentStatus?: StringFilter<"Appointment"> | string
     totalAmount?: FloatFilter<"Appointment"> | number
+    packageId?: StringNullableFilter<"Appointment"> | string | null
+    packageName?: StringNullableFilter<"Appointment"> | string | null
+    packagePrice?: FloatNullableFilter<"Appointment"> | number | null
     completedAt?: DateTimeNullableFilter<"Appointment"> | Date | string | null
     createdAt?: DateTimeFilter<"Appointment"> | Date | string
   }
@@ -39295,9 +41160,12 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     patient: PatientProfileCreateNestedOneWithoutAppointmentsInput
+    package?: ProfessionalPackageCreateNestedOneWithoutAppointmentsInput
     prescriptions?: PrescriptionCreateNestedManyWithoutAppointmentInput
     messages?: AppointmentMessageCreateNestedManyWithoutAppointmentInput
   }
@@ -39319,6 +41187,9 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageId?: string | null
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutAppointmentInput
@@ -39426,6 +41297,42 @@ export namespace Prisma {
 
   export type ReviewCreateManyProfessionalInputEnvelope = {
     data: ReviewCreateManyProfessionalInput | ReviewCreateManyProfessionalInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ProfessionalPackageCreateWithoutProfessionalInput = {
+    id?: string
+    title: string
+    description?: string | null
+    price?: number
+    includeBookingFee?: boolean
+    durationMinutes?: number | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointments?: AppointmentCreateNestedManyWithoutPackageInput
+  }
+
+  export type ProfessionalPackageUncheckedCreateWithoutProfessionalInput = {
+    id?: string
+    title: string
+    description?: string | null
+    price?: number
+    includeBookingFee?: boolean
+    durationMinutes?: number | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutPackageInput
+  }
+
+  export type ProfessionalPackageCreateOrConnectWithoutProfessionalInput = {
+    where: ProfessionalPackageWhereUniqueInput
+    create: XOR<ProfessionalPackageCreateWithoutProfessionalInput, ProfessionalPackageUncheckedCreateWithoutProfessionalInput>
+  }
+
+  export type ProfessionalPackageCreateManyProfessionalInputEnvelope = {
+    data: ProfessionalPackageCreateManyProfessionalInput | ProfessionalPackageCreateManyProfessionalInput[]
     skipDuplicates?: boolean
   }
 
@@ -39672,6 +41579,38 @@ export namespace Prisma {
   export type ReviewUpdateManyWithWhereWithoutProfessionalInput = {
     where: ReviewScalarWhereInput
     data: XOR<ReviewUpdateManyMutationInput, ReviewUncheckedUpdateManyWithoutProfessionalInput>
+  }
+
+  export type ProfessionalPackageUpsertWithWhereUniqueWithoutProfessionalInput = {
+    where: ProfessionalPackageWhereUniqueInput
+    update: XOR<ProfessionalPackageUpdateWithoutProfessionalInput, ProfessionalPackageUncheckedUpdateWithoutProfessionalInput>
+    create: XOR<ProfessionalPackageCreateWithoutProfessionalInput, ProfessionalPackageUncheckedCreateWithoutProfessionalInput>
+  }
+
+  export type ProfessionalPackageUpdateWithWhereUniqueWithoutProfessionalInput = {
+    where: ProfessionalPackageWhereUniqueInput
+    data: XOR<ProfessionalPackageUpdateWithoutProfessionalInput, ProfessionalPackageUncheckedUpdateWithoutProfessionalInput>
+  }
+
+  export type ProfessionalPackageUpdateManyWithWhereWithoutProfessionalInput = {
+    where: ProfessionalPackageScalarWhereInput
+    data: XOR<ProfessionalPackageUpdateManyMutationInput, ProfessionalPackageUncheckedUpdateManyWithoutProfessionalInput>
+  }
+
+  export type ProfessionalPackageScalarWhereInput = {
+    AND?: ProfessionalPackageScalarWhereInput | ProfessionalPackageScalarWhereInput[]
+    OR?: ProfessionalPackageScalarWhereInput[]
+    NOT?: ProfessionalPackageScalarWhereInput | ProfessionalPackageScalarWhereInput[]
+    id?: StringFilter<"ProfessionalPackage"> | string
+    professionalId?: StringFilter<"ProfessionalPackage"> | string
+    title?: StringFilter<"ProfessionalPackage"> | string
+    description?: StringNullableFilter<"ProfessionalPackage"> | string | null
+    price?: FloatFilter<"ProfessionalPackage"> | number
+    includeBookingFee?: BoolFilter<"ProfessionalPackage"> | boolean
+    durationMinutes?: IntNullableFilter<"ProfessionalPackage"> | number | null
+    isActive?: BoolFilter<"ProfessionalPackage"> | boolean
+    createdAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
+    updatedAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
   }
 
   export type ElderHomePostUpsertWithWhereUniqueWithoutElderHomeInput = {
@@ -40176,6 +42115,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSCreateNestedManyWithoutParamedicInput
     reviews?: ReviewCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionCreateNestedManyWithoutProfessionalInput
@@ -40224,6 +42164,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSUncheckedCreateNestedManyWithoutParamedicInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceUncheckedCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutProfessionalInput
@@ -40233,6 +42174,37 @@ export namespace Prisma {
   export type ProfessionalProfileCreateOrConnectWithoutAppointmentsInput = {
     where: ProfessionalProfileWhereUniqueInput
     create: XOR<ProfessionalProfileCreateWithoutAppointmentsInput, ProfessionalProfileUncheckedCreateWithoutAppointmentsInput>
+  }
+
+  export type ProfessionalPackageCreateWithoutAppointmentsInput = {
+    id?: string
+    title: string
+    description?: string | null
+    price?: number
+    includeBookingFee?: boolean
+    durationMinutes?: number | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    professional: ProfessionalProfileCreateNestedOneWithoutPackagesInput
+  }
+
+  export type ProfessionalPackageUncheckedCreateWithoutAppointmentsInput = {
+    id?: string
+    professionalId: string
+    title: string
+    description?: string | null
+    price?: number
+    includeBookingFee?: boolean
+    durationMinutes?: number | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProfessionalPackageCreateOrConnectWithoutAppointmentsInput = {
+    where: ProfessionalPackageWhereUniqueInput
+    create: XOR<ProfessionalPackageCreateWithoutAppointmentsInput, ProfessionalPackageUncheckedCreateWithoutAppointmentsInput>
   }
 
   export type PrescriptionCreateWithoutAppointmentInput = {
@@ -40383,6 +42355,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUpdateManyWithoutProfessionalNestedInput
@@ -40431,10 +42404,48 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUncheckedUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUncheckedUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutProfessionalNestedInput
     payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutProfessionalNestedInput
+  }
+
+  export type ProfessionalPackageUpsertWithoutAppointmentsInput = {
+    update: XOR<ProfessionalPackageUpdateWithoutAppointmentsInput, ProfessionalPackageUncheckedUpdateWithoutAppointmentsInput>
+    create: XOR<ProfessionalPackageCreateWithoutAppointmentsInput, ProfessionalPackageUncheckedCreateWithoutAppointmentsInput>
+    where?: ProfessionalPackageWhereInput
+  }
+
+  export type ProfessionalPackageUpdateToOneWithWhereWithoutAppointmentsInput = {
+    where?: ProfessionalPackageWhereInput
+    data: XOR<ProfessionalPackageUpdateWithoutAppointmentsInput, ProfessionalPackageUncheckedUpdateWithoutAppointmentsInput>
+  }
+
+  export type ProfessionalPackageUpdateWithoutAppointmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: FloatFieldUpdateOperationsInput | number
+    includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
+    durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    professional?: ProfessionalProfileUpdateOneRequiredWithoutPackagesNestedInput
+  }
+
+  export type ProfessionalPackageUncheckedUpdateWithoutAppointmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    professionalId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: FloatFieldUpdateOperationsInput | number
+    includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
+    durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PrescriptionUpsertWithWhereUniqueWithoutAppointmentInput = {
@@ -40480,6 +42491,296 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"AppointmentMessage"> | Date | string
   }
 
+  export type ProfessionalProfileCreateWithoutPackagesInput = {
+    id?: string
+    fullName: string
+    specialization?: string | null
+    qualifications?: string | null
+    licenseFrontImage?: string | null
+    licenseBackImage?: string | null
+    address?: string | null
+    idCardNumber?: string | null
+    workingHospital?: string | null
+    isCurrentlyWorking?: boolean
+    ambulanceVehicleNumber?: string | null
+    attachedHospital?: string | null
+    availabilityStatus?: string
+    rating?: number
+    locationLat?: number | null
+    locationLng?: number | null
+    bookingFee?: number
+    serviceRadius?: number
+    serveEverywhere?: boolean
+    visitStartHour?: string | null
+    visitEndHour?: string | null
+    visitDays?: string | null
+    walletBalance?: number
+    isWalletBlocked?: boolean
+    licenseIssuedYear?: number | null
+    licenseNumber?: string | null
+    idFrontImage?: string | null
+    idBackImage?: string | null
+    policies?: string | null
+    facilities?: string | null
+    coverImage?: string | null
+    profileImage?: string | null
+    socialFacebook?: string | null
+    socialInstagram?: string | null
+    socialWhatsapp?: string | null
+    socialWebsite?: string | null
+    contactPhone?: string | null
+    user: UserCreateNestedOneWithoutProfessionalProfileInput
+    appointments?: AppointmentCreateNestedManyWithoutProfessionalInput
+    prescriptions?: PrescriptionCreateNestedManyWithoutProfessionalInput
+    emergencySOSs?: EmergencySOSCreateNestedManyWithoutParamedicInput
+    reviews?: ReviewCreateNestedManyWithoutProfessionalInput
+    elderHomePosts?: ElderHomePostCreateNestedManyWithoutElderHomeInput
+    elderHomeServices?: ElderHomeServiceCreateNestedManyWithoutElderHomeInput
+    walletTransactions?: WalletTransactionCreateNestedManyWithoutProfessionalInput
+    payoutRequests?: PayoutRequestCreateNestedManyWithoutProfessionalInput
+  }
+
+  export type ProfessionalProfileUncheckedCreateWithoutPackagesInput = {
+    id?: string
+    userId: string
+    fullName: string
+    specialization?: string | null
+    qualifications?: string | null
+    licenseFrontImage?: string | null
+    licenseBackImage?: string | null
+    address?: string | null
+    idCardNumber?: string | null
+    workingHospital?: string | null
+    isCurrentlyWorking?: boolean
+    ambulanceVehicleNumber?: string | null
+    attachedHospital?: string | null
+    availabilityStatus?: string
+    rating?: number
+    locationLat?: number | null
+    locationLng?: number | null
+    bookingFee?: number
+    serviceRadius?: number
+    serveEverywhere?: boolean
+    visitStartHour?: string | null
+    visitEndHour?: string | null
+    visitDays?: string | null
+    walletBalance?: number
+    isWalletBlocked?: boolean
+    licenseIssuedYear?: number | null
+    licenseNumber?: string | null
+    idFrontImage?: string | null
+    idBackImage?: string | null
+    policies?: string | null
+    facilities?: string | null
+    coverImage?: string | null
+    profileImage?: string | null
+    socialFacebook?: string | null
+    socialInstagram?: string | null
+    socialWhatsapp?: string | null
+    socialWebsite?: string | null
+    contactPhone?: string | null
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
+    prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutProfessionalInput
+    emergencySOSs?: EmergencySOSUncheckedCreateNestedManyWithoutParamedicInput
+    reviews?: ReviewUncheckedCreateNestedManyWithoutProfessionalInput
+    elderHomePosts?: ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput
+    elderHomeServices?: ElderHomeServiceUncheckedCreateNestedManyWithoutElderHomeInput
+    walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutProfessionalInput
+    payoutRequests?: PayoutRequestUncheckedCreateNestedManyWithoutProfessionalInput
+  }
+
+  export type ProfessionalProfileCreateOrConnectWithoutPackagesInput = {
+    where: ProfessionalProfileWhereUniqueInput
+    create: XOR<ProfessionalProfileCreateWithoutPackagesInput, ProfessionalProfileUncheckedCreateWithoutPackagesInput>
+  }
+
+  export type AppointmentCreateWithoutPackageInput = {
+    id?: string
+    serviceType: string
+    scheduledDate: Date | string
+    status?: string
+    locationLat?: number | null
+    locationLng?: number | null
+    visitAddress?: string | null
+    bookedAtLat?: number | null
+    bookedAtLng?: number | null
+    bookedAtAddress?: string | null
+    symptoms?: string | null
+    vitalsSummary?: string | null
+    paymentMethod?: string | null
+    paymentStatus?: string
+    totalAmount?: number
+    packageName?: string | null
+    packagePrice?: number | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    patient: PatientProfileCreateNestedOneWithoutAppointmentsInput
+    professional: ProfessionalProfileCreateNestedOneWithoutAppointmentsInput
+    prescriptions?: PrescriptionCreateNestedManyWithoutAppointmentInput
+    messages?: AppointmentMessageCreateNestedManyWithoutAppointmentInput
+  }
+
+  export type AppointmentUncheckedCreateWithoutPackageInput = {
+    id?: string
+    patientId: string
+    professionalId: string
+    serviceType: string
+    scheduledDate: Date | string
+    status?: string
+    locationLat?: number | null
+    locationLng?: number | null
+    visitAddress?: string | null
+    bookedAtLat?: number | null
+    bookedAtLng?: number | null
+    bookedAtAddress?: string | null
+    symptoms?: string | null
+    vitalsSummary?: string | null
+    paymentMethod?: string | null
+    paymentStatus?: string
+    totalAmount?: number
+    packageName?: string | null
+    packagePrice?: number | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutAppointmentInput
+    messages?: AppointmentMessageUncheckedCreateNestedManyWithoutAppointmentInput
+  }
+
+  export type AppointmentCreateOrConnectWithoutPackageInput = {
+    where: AppointmentWhereUniqueInput
+    create: XOR<AppointmentCreateWithoutPackageInput, AppointmentUncheckedCreateWithoutPackageInput>
+  }
+
+  export type AppointmentCreateManyPackageInputEnvelope = {
+    data: AppointmentCreateManyPackageInput | AppointmentCreateManyPackageInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ProfessionalProfileUpsertWithoutPackagesInput = {
+    update: XOR<ProfessionalProfileUpdateWithoutPackagesInput, ProfessionalProfileUncheckedUpdateWithoutPackagesInput>
+    create: XOR<ProfessionalProfileCreateWithoutPackagesInput, ProfessionalProfileUncheckedCreateWithoutPackagesInput>
+    where?: ProfessionalProfileWhereInput
+  }
+
+  export type ProfessionalProfileUpdateToOneWithWhereWithoutPackagesInput = {
+    where?: ProfessionalProfileWhereInput
+    data: XOR<ProfessionalProfileUpdateWithoutPackagesInput, ProfessionalProfileUncheckedUpdateWithoutPackagesInput>
+  }
+
+  export type ProfessionalProfileUpdateWithoutPackagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    specialization?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifications?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseBackImage?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    idCardNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHospital?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrentlyWorking?: BoolFieldUpdateOperationsInput | boolean
+    ambulanceVehicleNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    attachedHospital?: NullableStringFieldUpdateOperationsInput | string | null
+    availabilityStatus?: StringFieldUpdateOperationsInput | string
+    rating?: FloatFieldUpdateOperationsInput | number
+    locationLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    locationLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    bookingFee?: FloatFieldUpdateOperationsInput | number
+    serviceRadius?: IntFieldUpdateOperationsInput | number
+    serveEverywhere?: BoolFieldUpdateOperationsInput | boolean
+    visitStartHour?: NullableStringFieldUpdateOperationsInput | string | null
+    visitEndHour?: NullableStringFieldUpdateOperationsInput | string | null
+    visitDays?: NullableStringFieldUpdateOperationsInput | string | null
+    walletBalance?: FloatFieldUpdateOperationsInput | number
+    isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
+    idBackImage?: NullableStringFieldUpdateOperationsInput | string | null
+    policies?: NullableStringFieldUpdateOperationsInput | string | null
+    facilities?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    socialFacebook?: NullableStringFieldUpdateOperationsInput | string | null
+    socialInstagram?: NullableStringFieldUpdateOperationsInput | string | null
+    socialWhatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    socialWebsite?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    user?: UserUpdateOneRequiredWithoutProfessionalProfileNestedInput
+    appointments?: AppointmentUpdateManyWithoutProfessionalNestedInput
+    prescriptions?: PrescriptionUpdateManyWithoutProfessionalNestedInput
+    emergencySOSs?: EmergencySOSUpdateManyWithoutParamedicNestedInput
+    reviews?: ReviewUpdateManyWithoutProfessionalNestedInput
+    elderHomePosts?: ElderHomePostUpdateManyWithoutElderHomeNestedInput
+    elderHomeServices?: ElderHomeServiceUpdateManyWithoutElderHomeNestedInput
+    walletTransactions?: WalletTransactionUpdateManyWithoutProfessionalNestedInput
+    payoutRequests?: PayoutRequestUpdateManyWithoutProfessionalNestedInput
+  }
+
+  export type ProfessionalProfileUncheckedUpdateWithoutPackagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    specialization?: NullableStringFieldUpdateOperationsInput | string | null
+    qualifications?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseBackImage?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    idCardNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHospital?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrentlyWorking?: BoolFieldUpdateOperationsInput | boolean
+    ambulanceVehicleNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    attachedHospital?: NullableStringFieldUpdateOperationsInput | string | null
+    availabilityStatus?: StringFieldUpdateOperationsInput | string
+    rating?: FloatFieldUpdateOperationsInput | number
+    locationLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    locationLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    bookingFee?: FloatFieldUpdateOperationsInput | number
+    serviceRadius?: IntFieldUpdateOperationsInput | number
+    serveEverywhere?: BoolFieldUpdateOperationsInput | boolean
+    visitStartHour?: NullableStringFieldUpdateOperationsInput | string | null
+    visitEndHour?: NullableStringFieldUpdateOperationsInput | string | null
+    visitDays?: NullableStringFieldUpdateOperationsInput | string | null
+    walletBalance?: FloatFieldUpdateOperationsInput | number
+    isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
+    idBackImage?: NullableStringFieldUpdateOperationsInput | string | null
+    policies?: NullableStringFieldUpdateOperationsInput | string | null
+    facilities?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    socialFacebook?: NullableStringFieldUpdateOperationsInput | string | null
+    socialInstagram?: NullableStringFieldUpdateOperationsInput | string | null
+    socialWhatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    socialWebsite?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    appointments?: AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
+    prescriptions?: PrescriptionUncheckedUpdateManyWithoutProfessionalNestedInput
+    emergencySOSs?: EmergencySOSUncheckedUpdateManyWithoutParamedicNestedInput
+    reviews?: ReviewUncheckedUpdateManyWithoutProfessionalNestedInput
+    elderHomePosts?: ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput
+    elderHomeServices?: ElderHomeServiceUncheckedUpdateManyWithoutElderHomeNestedInput
+    walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutProfessionalNestedInput
+    payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutProfessionalNestedInput
+  }
+
+  export type AppointmentUpsertWithWhereUniqueWithoutPackageInput = {
+    where: AppointmentWhereUniqueInput
+    update: XOR<AppointmentUpdateWithoutPackageInput, AppointmentUncheckedUpdateWithoutPackageInput>
+    create: XOR<AppointmentCreateWithoutPackageInput, AppointmentUncheckedCreateWithoutPackageInput>
+  }
+
+  export type AppointmentUpdateWithWhereUniqueWithoutPackageInput = {
+    where: AppointmentWhereUniqueInput
+    data: XOR<AppointmentUpdateWithoutPackageInput, AppointmentUncheckedUpdateWithoutPackageInput>
+  }
+
+  export type AppointmentUpdateManyWithWhereWithoutPackageInput = {
+    where: AppointmentScalarWhereInput
+    data: XOR<AppointmentUpdateManyMutationInput, AppointmentUncheckedUpdateManyWithoutPackageInput>
+  }
+
   export type AppointmentCreateWithoutMessagesInput = {
     id?: string
     serviceType: string
@@ -40496,10 +42797,13 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     patient: PatientProfileCreateNestedOneWithoutAppointmentsInput
     professional: ProfessionalProfileCreateNestedOneWithoutAppointmentsInput
+    package?: ProfessionalPackageCreateNestedOneWithoutAppointmentsInput
     prescriptions?: PrescriptionCreateNestedManyWithoutAppointmentInput
   }
 
@@ -40521,6 +42825,9 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageId?: string | null
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutAppointmentInput
@@ -40558,10 +42865,13 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     patient?: PatientProfileUpdateOneRequiredWithoutAppointmentsNestedInput
     professional?: ProfessionalProfileUpdateOneRequiredWithoutAppointmentsNestedInput
+    package?: ProfessionalPackageUpdateOneWithoutAppointmentsNestedInput
     prescriptions?: PrescriptionUpdateManyWithoutAppointmentNestedInput
   }
 
@@ -40583,6 +42893,9 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageId?: NullableStringFieldUpdateOperationsInput | string | null
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -40604,10 +42917,13 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     patient: PatientProfileCreateNestedOneWithoutAppointmentsInput
     professional: ProfessionalProfileCreateNestedOneWithoutAppointmentsInput
+    package?: ProfessionalPackageCreateNestedOneWithoutAppointmentsInput
     messages?: AppointmentMessageCreateNestedManyWithoutAppointmentInput
   }
 
@@ -40629,6 +42945,9 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageId?: string | null
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     messages?: AppointmentMessageUncheckedCreateNestedManyWithoutAppointmentInput
@@ -40681,6 +43000,7 @@ export namespace Prisma {
     appointments?: AppointmentCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSCreateNestedManyWithoutParamedicInput
     reviews?: ReviewCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionCreateNestedManyWithoutProfessionalInput
@@ -40729,6 +43049,7 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSUncheckedCreateNestedManyWithoutParamedicInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceUncheckedCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutProfessionalInput
@@ -40868,10 +43189,13 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     patient?: PatientProfileUpdateOneRequiredWithoutAppointmentsNestedInput
     professional?: ProfessionalProfileUpdateOneRequiredWithoutAppointmentsNestedInput
+    package?: ProfessionalPackageUpdateOneWithoutAppointmentsNestedInput
     messages?: AppointmentMessageUpdateManyWithoutAppointmentNestedInput
   }
 
@@ -40893,6 +43217,9 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageId?: NullableStringFieldUpdateOperationsInput | string | null
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     messages?: AppointmentMessageUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -40951,6 +43278,7 @@ export namespace Prisma {
     appointments?: AppointmentUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUpdateManyWithoutProfessionalNestedInput
@@ -40999,6 +43327,7 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUncheckedUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUncheckedUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -41928,6 +44257,7 @@ export namespace Prisma {
     appointments?: AppointmentCreateNestedManyWithoutProfessionalInput
     prescriptions?: PrescriptionCreateNestedManyWithoutProfessionalInput
     reviews?: ReviewCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionCreateNestedManyWithoutProfessionalInput
@@ -41976,6 +44306,7 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutProfessionalInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceUncheckedCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutProfessionalInput
@@ -42079,6 +44410,7 @@ export namespace Prisma {
     appointments?: AppointmentUpdateManyWithoutProfessionalNestedInput
     prescriptions?: PrescriptionUpdateManyWithoutProfessionalNestedInput
     reviews?: ReviewUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUpdateManyWithoutProfessionalNestedInput
@@ -42127,6 +44459,7 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutProfessionalNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUncheckedUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -42292,6 +44625,7 @@ export namespace Prisma {
     appointments?: AppointmentCreateNestedManyWithoutProfessionalInput
     prescriptions?: PrescriptionCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSCreateNestedManyWithoutParamedicInput
+    packages?: ProfessionalPackageCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionCreateNestedManyWithoutProfessionalInput
@@ -42340,6 +44674,7 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSUncheckedCreateNestedManyWithoutParamedicInput
+    packages?: ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceUncheckedCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutProfessionalInput
@@ -42443,6 +44778,7 @@ export namespace Prisma {
     appointments?: AppointmentUpdateManyWithoutProfessionalNestedInput
     prescriptions?: PrescriptionUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUpdateManyWithoutParamedicNestedInput
+    packages?: ProfessionalPackageUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUpdateManyWithoutProfessionalNestedInput
@@ -42491,6 +44827,7 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUncheckedUpdateManyWithoutParamedicNestedInput
+    packages?: ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUncheckedUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -42540,6 +44877,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSCreateNestedManyWithoutParamedicInput
     reviews?: ReviewCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageCreateNestedManyWithoutProfessionalInput
     elderHomeServices?: ElderHomeServiceCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionCreateNestedManyWithoutProfessionalInput
     payoutRequests?: PayoutRequestCreateNestedManyWithoutProfessionalInput
@@ -42588,6 +44926,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSUncheckedCreateNestedManyWithoutParamedicInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput
     elderHomeServices?: ElderHomeServiceUncheckedCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutProfessionalInput
     payoutRequests?: PayoutRequestUncheckedCreateNestedManyWithoutProfessionalInput
@@ -42652,6 +44991,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUpdateManyWithoutProfessionalNestedInput
     elderHomeServices?: ElderHomeServiceUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUpdateManyWithoutProfessionalNestedInput
     payoutRequests?: PayoutRequestUpdateManyWithoutProfessionalNestedInput
@@ -42700,6 +45040,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUncheckedUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput
     elderHomeServices?: ElderHomeServiceUncheckedUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutProfessionalNestedInput
     payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -42748,6 +45089,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSCreateNestedManyWithoutParamedicInput
     reviews?: ReviewCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionCreateNestedManyWithoutProfessionalInput
     payoutRequests?: PayoutRequestCreateNestedManyWithoutProfessionalInput
@@ -42796,6 +45138,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSUncheckedCreateNestedManyWithoutParamedicInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutProfessionalInput
     payoutRequests?: PayoutRequestUncheckedCreateNestedManyWithoutProfessionalInput
@@ -42860,6 +45203,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUpdateManyWithoutProfessionalNestedInput
     payoutRequests?: PayoutRequestUpdateManyWithoutProfessionalNestedInput
@@ -42908,6 +45252,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUncheckedUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutProfessionalNestedInput
     payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -42956,6 +45301,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSCreateNestedManyWithoutParamedicInput
     reviews?: ReviewCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceCreateNestedManyWithoutElderHomeInput
     payoutRequests?: PayoutRequestCreateNestedManyWithoutProfessionalInput
@@ -43004,6 +45350,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSUncheckedCreateNestedManyWithoutParamedicInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceUncheckedCreateNestedManyWithoutElderHomeInput
     payoutRequests?: PayoutRequestUncheckedCreateNestedManyWithoutProfessionalInput
@@ -43068,6 +45415,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUpdateManyWithoutElderHomeNestedInput
     payoutRequests?: PayoutRequestUpdateManyWithoutProfessionalNestedInput
@@ -43116,6 +45464,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUncheckedUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUncheckedUpdateManyWithoutElderHomeNestedInput
     payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -43164,6 +45513,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSCreateNestedManyWithoutParamedicInput
     reviews?: ReviewCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionCreateNestedManyWithoutProfessionalInput
@@ -43212,6 +45562,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutProfessionalInput
     emergencySOSs?: EmergencySOSUncheckedCreateNestedManyWithoutParamedicInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutProfessionalInput
+    packages?: ProfessionalPackageUncheckedCreateNestedManyWithoutProfessionalInput
     elderHomePosts?: ElderHomePostUncheckedCreateNestedManyWithoutElderHomeInput
     elderHomeServices?: ElderHomeServiceUncheckedCreateNestedManyWithoutElderHomeInput
     walletTransactions?: WalletTransactionUncheckedCreateNestedManyWithoutProfessionalInput
@@ -43276,6 +45627,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUpdateManyWithoutProfessionalNestedInput
@@ -43324,6 +45676,7 @@ export namespace Prisma {
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutProfessionalNestedInput
     emergencySOSs?: EmergencySOSUncheckedUpdateManyWithoutParamedicNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutProfessionalNestedInput
+    packages?: ProfessionalPackageUncheckedUpdateManyWithoutProfessionalNestedInput
     elderHomePosts?: ElderHomePostUncheckedUpdateManyWithoutElderHomeNestedInput
     elderHomeServices?: ElderHomeServiceUncheckedUpdateManyWithoutElderHomeNestedInput
     walletTransactions?: WalletTransactionUncheckedUpdateManyWithoutProfessionalNestedInput
@@ -43414,6 +45767,9 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageId?: string | null
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
   }
@@ -43479,9 +45835,12 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     professional?: ProfessionalProfileUpdateOneRequiredWithoutAppointmentsNestedInput
+    package?: ProfessionalPackageUpdateOneWithoutAppointmentsNestedInput
     prescriptions?: PrescriptionUpdateManyWithoutAppointmentNestedInput
     messages?: AppointmentMessageUpdateManyWithoutAppointmentNestedInput
   }
@@ -43503,6 +45862,9 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageId?: NullableStringFieldUpdateOperationsInput | string | null
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -43526,6 +45888,9 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageId?: NullableStringFieldUpdateOperationsInput | string | null
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -43690,6 +46055,9 @@ export namespace Prisma {
     paymentMethod?: string | null
     paymentStatus?: string
     totalAmount?: number
+    packageId?: string | null
+    packageName?: string | null
+    packagePrice?: number | null
     completedAt?: Date | string | null
     createdAt?: Date | string
   }
@@ -43722,6 +46090,18 @@ export namespace Prisma {
     rating: number
     comment?: string | null
     createdAt?: Date | string
+  }
+
+  export type ProfessionalPackageCreateManyProfessionalInput = {
+    id?: string
+    title: string
+    description?: string | null
+    price?: number
+    includeBookingFee?: boolean
+    durationMinutes?: number | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type ElderHomePostCreateManyElderHomeInput = {
@@ -43788,9 +46168,12 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     patient?: PatientProfileUpdateOneRequiredWithoutAppointmentsNestedInput
+    package?: ProfessionalPackageUpdateOneWithoutAppointmentsNestedInput
     prescriptions?: PrescriptionUpdateManyWithoutAppointmentNestedInput
     messages?: AppointmentMessageUpdateManyWithoutAppointmentNestedInput
   }
@@ -43812,6 +46195,9 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageId?: NullableStringFieldUpdateOperationsInput | string | null
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -43835,6 +46221,9 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     paymentStatus?: StringFieldUpdateOperationsInput | string
     totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageId?: NullableStringFieldUpdateOperationsInput | string | null
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -43931,6 +46320,44 @@ export namespace Prisma {
     rating?: FloatFieldUpdateOperationsInput | number
     comment?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProfessionalPackageUpdateWithoutProfessionalInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: FloatFieldUpdateOperationsInput | number
+    includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
+    durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointments?: AppointmentUpdateManyWithoutPackageNestedInput
+  }
+
+  export type ProfessionalPackageUncheckedUpdateWithoutProfessionalInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: FloatFieldUpdateOperationsInput | number
+    includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
+    durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointments?: AppointmentUncheckedUpdateManyWithoutPackageNestedInput
+  }
+
+  export type ProfessionalPackageUncheckedUpdateManyWithoutProfessionalInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: FloatFieldUpdateOperationsInput | number
+    includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
+    durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ElderHomePostUpdateWithoutElderHomeInput = {
@@ -44260,6 +46687,106 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     sender?: StringFieldUpdateOperationsInput | string
     text?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AppointmentCreateManyPackageInput = {
+    id?: string
+    patientId: string
+    professionalId: string
+    serviceType: string
+    scheduledDate: Date | string
+    status?: string
+    locationLat?: number | null
+    locationLng?: number | null
+    visitAddress?: string | null
+    bookedAtLat?: number | null
+    bookedAtLng?: number | null
+    bookedAtAddress?: string | null
+    symptoms?: string | null
+    vitalsSummary?: string | null
+    paymentMethod?: string | null
+    paymentStatus?: string
+    totalAmount?: number
+    packageName?: string | null
+    packagePrice?: number | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AppointmentUpdateWithoutPackageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serviceType?: StringFieldUpdateOperationsInput | string
+    scheduledDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    locationLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    locationLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    visitAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bookedAtLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    bookedAtLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    bookedAtAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    symptoms?: NullableStringFieldUpdateOperationsInput | string | null
+    vitalsSummary?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentStatus?: StringFieldUpdateOperationsInput | string
+    totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    patient?: PatientProfileUpdateOneRequiredWithoutAppointmentsNestedInput
+    professional?: ProfessionalProfileUpdateOneRequiredWithoutAppointmentsNestedInput
+    prescriptions?: PrescriptionUpdateManyWithoutAppointmentNestedInput
+    messages?: AppointmentMessageUpdateManyWithoutAppointmentNestedInput
+  }
+
+  export type AppointmentUncheckedUpdateWithoutPackageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    patientId?: StringFieldUpdateOperationsInput | string
+    professionalId?: StringFieldUpdateOperationsInput | string
+    serviceType?: StringFieldUpdateOperationsInput | string
+    scheduledDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    locationLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    locationLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    visitAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bookedAtLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    bookedAtLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    bookedAtAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    symptoms?: NullableStringFieldUpdateOperationsInput | string | null
+    vitalsSummary?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentStatus?: StringFieldUpdateOperationsInput | string
+    totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    prescriptions?: PrescriptionUncheckedUpdateManyWithoutAppointmentNestedInput
+    messages?: AppointmentMessageUncheckedUpdateManyWithoutAppointmentNestedInput
+  }
+
+  export type AppointmentUncheckedUpdateManyWithoutPackageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    patientId?: StringFieldUpdateOperationsInput | string
+    professionalId?: StringFieldUpdateOperationsInput | string
+    serviceType?: StringFieldUpdateOperationsInput | string
+    scheduledDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    locationLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    locationLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    visitAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bookedAtLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    bookedAtLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    bookedAtAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    symptoms?: NullableStringFieldUpdateOperationsInput | string | null
+    vitalsSummary?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentStatus?: StringFieldUpdateOperationsInput | string
+    totalAmount?: FloatFieldUpdateOperationsInput | number
+    packageName?: NullableStringFieldUpdateOperationsInput | string | null
+    packagePrice?: NullableFloatFieldUpdateOperationsInput | number | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

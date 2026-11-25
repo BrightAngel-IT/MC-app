@@ -33,14 +33,16 @@ const RecentsList = ({ items, title, renderItem, onSeeAll }) => {
 
 const getStyles = (colors) => StyleSheet.create({
   container: {
-    marginTop: 24,
-    marginBottom: 40,
+    marginTop: 20,
+    marginBottom: 30,
+    paddingHorizontal: 16,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: 18,
+    fontWeight: '800',
     color: colors.text,
-    marginBottom: 16,
+    marginBottom: 14,
+    letterSpacing: 0.3,
   },
   list: {
     gap: 12,
