@@ -204,16 +204,19 @@ model Appointment {
 }
 
 model ProfessionalPackage {
-  id               String   @id @default(uuid())
-  professionalId   String
-  title            String
-  description      String?  @db.Text
-  price            Float    @default(0.0)
-  includeBookingFee Boolean @default(false) // If true: adds doctor base fee on top; if false: flat price (without booking fee)
-  durationMinutes  Int?     @default(45)
-  isActive         Boolean  @default(true)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                String   @id @default(uuid())
+  professionalId    String
+  title             String
+  description       String?  @db.Text
+  price             Float    @default(0.0)
+  includeBookingFee Boolean  @default(false) // If true: adds doctor base fee on top; if false: flat price (without booking fee)
+  durationMinutes   Int?     @default(45)   // Mins per session
+  durationType      String   @default("MINUTES") // 'MINUTES', 'DAYS', 'WEEKS'
+  durationValue     Int      @default(1)    // e.g. 7 (days), 2 (weeks), 45 (minutes)
+  sessionsCount     Int      @default(1)    // total visits/sessions (e.g. 7 days = 7 visits, or 3 visits)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   professional ProfessionalProfile @relation(fields: [professionalId], references: [id], onDelete: Cascade)
   appointments Appointment[]

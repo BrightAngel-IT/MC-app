@@ -738,7 +738,13 @@ const DoctorSearch = ({ navigation, route }) => {
                             </Text>
                           ) : null}
                           <Text style={styles.packageSelectionDuration}>
-                            ⏱️ {pkg.durationMinutes || 45} mins consultation
+                            {pkg.durationType === 'DAYS' ? (
+                              `🗓️ ${pkg.durationValue || 1} Days Plan • ${pkg.durationMinutes || 45} mins/day (${pkg.sessionsCount || pkg.durationValue || 1} visits)`
+                            ) : pkg.durationType === 'WEEKS' ? (
+                              `🗓️ ${pkg.durationValue || 1} Weeks Plan • ${pkg.durationMinutes || 45} mins/session (${pkg.sessionsCount || 1} visits)`
+                            ) : (
+                              `⏱️ ${pkg.durationMinutes || 45} mins Single Session`
+                            )}
                           </Text>
                         </View>
                         <View style={{ alignItems: 'flex-end' }}>

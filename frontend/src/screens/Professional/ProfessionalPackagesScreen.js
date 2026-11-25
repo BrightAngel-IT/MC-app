@@ -36,6 +36,9 @@ const ProfessionalPackagesScreen = ({ navigation }) => {
   const [price, setPrice] = useState('');
   const [includeBookingFee, setIncludeBookingFee] = useState(false);
   const [durationMinutes, setDurationMinutes] = useState('45');
+  const [durationType, setDurationType] = useState('MINUTES'); // 'MINUTES', 'DAYS', 'WEEKS'
+  const [durationValue, setDurationValue] = useState('1'); // e.g. 7 days or 2 weeks
+  const [sessionsCount, setSessionsCount] = useState('1'); // total visits/sessions
 
   const fetchPackages = useCallback(async () => {
     try {
@@ -60,6 +63,9 @@ const ProfessionalPackagesScreen = ({ navigation }) => {
     setPrice('');
     setIncludeBookingFee(false);
     setDurationMinutes('45');
+    setDurationType('MINUTES');
+    setDurationValue('1');
+    setSessionsCount('1');
     setModalVisible(true);
   };
 
@@ -70,6 +76,9 @@ const ProfessionalPackagesScreen = ({ navigation }) => {
     setPrice(pkg.price !== undefined ? String(pkg.price) : '');
     setIncludeBookingFee(Boolean(pkg.includeBookingFee));
     setDurationMinutes(pkg.durationMinutes ? String(pkg.durationMinutes) : '45');
+    setDurationType(pkg.durationType || 'MINUTES');
+    setDurationValue(pkg.durationValue ? String(pkg.durationValue) : '1');
+    setSessionsCount(pkg.sessionsCount ? String(pkg.sessionsCount) : '1');
     setModalVisible(true);
   };
 
@@ -88,6 +97,8 @@ const ProfessionalPackagesScreen = ({ navigation }) => {
     }
 
     const numDuration = parseInt(durationMinutes) || 45;
+    const numValue = parseInt(durationValue) || 1;
+    const numSessions = parseInt(sessionsCount) || (durationType === 'DAYS' ? numValue : 1);
 
     try {
       setSaving(true);
@@ -96,7 +107,10 @@ const ProfessionalPackagesScreen = ({ navigation }) => {
         description: description.trim(),
         price: numPrice,
         includeBookingFee,
-        durationMinutes: numDuration
+        durationMinutes: numDuration,
+        durationType,
+        durationValue: numValue,
+        sessionsCount: numSessions
       };
 
       if (editingPackage) {
@@ -162,7 +176,13 @@ const ProfessionalPackagesScreen = ({ navigation }) => {
               )}
             </View>
             <Text style={styles.durationText}>
-              ⏱️ {item.durationMinutes || 45} mins consultation
+              {item.durationType === 'DAYS' ? (
+                `🗓️ ${item.durationValue || 1} Days Plan • ${item.durationMinutes || 45} mins/day (${item.sessionsCount || item.durationValue || 1} visits)`
+              ) : item.durationType === 'WEEKS' ? (
+                `🗓️ ${item.durationValue || 1} Weeks Plan • ${item.durationMinutes || 45} mins/session (${item.sessionsCount || 1} visits)`
+              ) : (
+                `⏱️ ${item.durationMinutes || 45} mins Single Session`
+              )}
             </Text>
           </View>
           <Switch
@@ -295,31 +315,179 @@ const ProfessionalPackagesScreen = ({ navigation }) => {
               />
             </View>
 
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              <View style={[styles.formGroup, { flex: 1 }]}>
-                <Text style={styles.formLabel}>Package Price (Rs.) *</Text>
-                <TextInput
-                  style={styles.formInput}
-                  placeholder="e.g. 4500"
-                  placeholderTextColor={colors.textLight}
-                  keyboardType="numeric"
-                  value={price}
-                  onChangeText={setPrice}
-                />
-              </View>
-
-              <View style={[styles.formGroup, { flex: 1 }]}>
-                <Text style={styles.formLabel}>Session Duration (Mins)</Text>
-                <TextInput
-                  style={styles.formInput}
-                  placeholder="45"
-                  placeholderTextColor={colors.textLight}
-                  keyboardType="numeric"
-                  value={durationMinutes}
-                  onChangeText={setDurationMinutes}
-                />
+            {/* Duration Type Selector */}
+            <View style={styles.formGroup}>
+              <Text style={styles.formLabel}>Package Duration Type *</Text>
+              <View style={styles.durationSelectorRow}>
+                {[
+                  { key: 'MINUTES', label: 'Single Session', icon: 'timer-outline' },
+                  { key: 'DAYS', label: 'Daily Plan', icon: 'calendar-outline' },
+                  { key: 'WEEKS', label: 'Weekly Plan', icon: 'today-outline' }
+                ].map(opt => (
+                  <TouchableOpacity
+                    key={opt.key}
+                    style={[
+                      styles.durationOptionBtn,
+                      durationType === opt.key && { backgroundColor: colors.primary, borderColor: colors.primary }
+                    ]}
+                    onPress={() => setDurationType(opt.key)}
+                  >
+                    <Ionicons
+                      name={opt.icon}
+                      size={15}
+                      color={durationType === opt.key ? '#fff' : colors.textLight}
+                    />
+                    <Text style={[
+                      styles.durationOptionText,
+                      durationType === opt.key && { color: '#fff', fontWeight: 'bold' }
+                    ]}>
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
               </View>
             </View>
+
+            {/* Dynamic Duration Fields depending on Type */}
+            {durationType === 'MINUTES' ? (
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={[styles.formGroup, { flex: 1 }]}>
+                  <Text style={styles.formLabel}>Package Price (Rs.) *</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="e.g. 3500"
+                    placeholderTextColor={colors.textLight}
+                    keyboardType="numeric"
+                    value={price}
+                    onChangeText={setPrice}
+                  />
+                </View>
+
+                <View style={[styles.formGroup, { flex: 1 }]}>
+                  <Text style={styles.formLabel}>Session Duration (Mins)</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="45"
+                    placeholderTextColor={colors.textLight}
+                    keyboardType="numeric"
+                    value={durationMinutes}
+                    onChangeText={setDurationMinutes}
+                  />
+                </View>
+              </View>
+            ) : durationType === 'DAYS' ? (
+              <View>
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <View style={[styles.formGroup, { flex: 1 }]}>
+                    <Text style={styles.formLabel}>Days Count (e.g. 7) *</Text>
+                    <TextInput
+                      style={styles.formInput}
+                      placeholder="7"
+                      placeholderTextColor={colors.textLight}
+                      keyboardType="numeric"
+                      value={durationValue}
+                      onChangeText={(val) => {
+                        setDurationValue(val);
+                        setSessionsCount(val); // default visits = days
+                      }}
+                    />
+                  </View>
+
+                  <View style={[styles.formGroup, { flex: 1 }]}>
+                    <Text style={styles.formLabel}>Daily Mins / Visit</Text>
+                    <TextInput
+                      style={styles.formInput}
+                      placeholder="60"
+                      placeholderTextColor={colors.textLight}
+                      keyboardType="numeric"
+                      value={durationMinutes}
+                      onChangeText={setDurationMinutes}
+                    />
+                  </View>
+                </View>
+
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <View style={[styles.formGroup, { flex: 1 }]}>
+                    <Text style={styles.formLabel}>Total Visits (Sessions)</Text>
+                    <TextInput
+                      style={styles.formInput}
+                      placeholder="7"
+                      placeholderTextColor={colors.textLight}
+                      keyboardType="numeric"
+                      value={sessionsCount}
+                      onChangeText={setSessionsCount}
+                    />
+                  </View>
+
+                  <View style={[styles.formGroup, { flex: 1 }]}>
+                    <Text style={styles.formLabel}>Package Price (Rs.) *</Text>
+                    <TextInput
+                      style={styles.formInput}
+                      placeholder="e.g. 15000"
+                      placeholderTextColor={colors.textLight}
+                      keyboardType="numeric"
+                      value={price}
+                      onChangeText={setPrice}
+                    />
+                  </View>
+                </View>
+              </View>
+            ) : (
+              /* WEEKS Plan */
+              <View>
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <View style={[styles.formGroup, { flex: 1 }]}>
+                    <Text style={styles.formLabel}>Weeks Count (e.g. 2, 4) *</Text>
+                    <TextInput
+                      style={styles.formInput}
+                      placeholder="2"
+                      placeholderTextColor={colors.textLight}
+                      keyboardType="numeric"
+                      value={durationValue}
+                      onChangeText={setDurationValue}
+                    />
+                  </View>
+
+                  <View style={[styles.formGroup, { flex: 1 }]}>
+                    <Text style={styles.formLabel}>Mins / Session</Text>
+                    <TextInput
+                      style={styles.formInput}
+                      placeholder="45"
+                      placeholderTextColor={colors.textLight}
+                      keyboardType="numeric"
+                      value={durationMinutes}
+                      onChangeText={setDurationMinutes}
+                    />
+                  </View>
+                </View>
+
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <View style={[styles.formGroup, { flex: 1 }]}>
+                    <Text style={styles.formLabel}>Total Sessions / Visits</Text>
+                    <TextInput
+                      style={styles.formInput}
+                      placeholder="6"
+                      placeholderTextColor={colors.textLight}
+                      keyboardType="numeric"
+                      value={sessionsCount}
+                      onChangeText={setSessionsCount}
+                    />
+                  </View>
+
+                  <View style={[styles.formGroup, { flex: 1 }]}>
+                    <Text style={styles.formLabel}>Package Price (Rs.) *</Text>
+                    <TextInput
+                      style={styles.formInput}
+                      placeholder="e.g. 20000"
+                      placeholderTextColor={colors.textLight}
+                      keyboardType="numeric"
+                      value={price}
+                      onChangeText={setPrice}
+                    />
+                  </View>
+                </View>
+              </View>
+            )}
 
             {/* Fee Mode Toggle */}
             <View style={styles.toggleCard}>
@@ -576,6 +744,28 @@ const getStyles = (colors) => StyleSheet.create({
   },
   formGroup: {
     marginBottom: 14,
+  },
+  durationSelectorRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 2,
+  },
+  durationOptionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceLight || '#f8fafc',
+  },
+  durationOptionText: {
+    fontSize: 12,
+    color: colors.text,
   },
   formLabel: {
     fontSize: 13,

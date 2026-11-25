@@ -723,7 +723,7 @@ exports.createPackage = async (req, res) => {
         });
         if (!prof) return res.status(404).json({ message: "Professional profile not found" });
 
-        const { title, description, price, includeBookingFee, durationMinutes } = req.body;
+        const { title, description, price, includeBookingFee, durationMinutes, durationType, durationValue, sessionsCount } = req.body;
         if (!title || price === undefined) {
             return res.status(400).json({ message: "Package title and price are required" });
         }
@@ -736,6 +736,9 @@ exports.createPackage = async (req, res) => {
                 price: parseFloat(price) || 0,
                 includeBookingFee: Boolean(includeBookingFee),
                 durationMinutes: durationMinutes ? parseInt(durationMinutes) : 45,
+                durationType: durationType || 'MINUTES',
+                durationValue: durationValue ? parseInt(durationValue) : 1,
+                sessionsCount: sessionsCount ? parseInt(sessionsCount) : 1,
                 isActive: true
             }
         });
@@ -760,7 +763,7 @@ exports.updatePackage = async (req, res) => {
         });
         if (!existing) return res.status(404).json({ message: "Package not found" });
 
-        const { title, description, price, includeBookingFee, durationMinutes, isActive } = req.body;
+        const { title, description, price, includeBookingFee, durationMinutes, durationType, durationValue, sessionsCount, isActive } = req.body;
 
         const updated = await prisma.professionalPackage.update({
             where: { id },
@@ -770,6 +773,9 @@ exports.updatePackage = async (req, res) => {
                 ...(price !== undefined && { price: parseFloat(price) || 0 }),
                 ...(includeBookingFee !== undefined && { includeBookingFee: Boolean(includeBookingFee) }),
                 ...(durationMinutes !== undefined && { durationMinutes: parseInt(durationMinutes) || 45 }),
+                ...(durationType !== undefined && { durationType: durationType }),
+                ...(durationValue !== undefined && { durationValue: parseInt(durationValue) || 1 }),
+                ...(sessionsCount !== undefined && { sessionsCount: parseInt(sessionsCount) || 1 }),
                 ...(isActive !== undefined && { isActive: Boolean(isActive) })
             }
         });

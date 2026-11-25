@@ -12621,11 +12621,15 @@ export namespace Prisma {
   export type ProfessionalPackageAvgAggregateOutputType = {
     price: number | null
     durationMinutes: number | null
+    durationValue: number | null
+    sessionsCount: number | null
   }
 
   export type ProfessionalPackageSumAggregateOutputType = {
     price: number | null
     durationMinutes: number | null
+    durationValue: number | null
+    sessionsCount: number | null
   }
 
   export type ProfessionalPackageMinAggregateOutputType = {
@@ -12636,6 +12640,9 @@ export namespace Prisma {
     price: number | null
     includeBookingFee: boolean | null
     durationMinutes: number | null
+    durationType: string | null
+    durationValue: number | null
+    sessionsCount: number | null
     isActive: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -12649,6 +12656,9 @@ export namespace Prisma {
     price: number | null
     includeBookingFee: boolean | null
     durationMinutes: number | null
+    durationType: string | null
+    durationValue: number | null
+    sessionsCount: number | null
     isActive: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -12662,6 +12672,9 @@ export namespace Prisma {
     price: number
     includeBookingFee: number
     durationMinutes: number
+    durationType: number
+    durationValue: number
+    sessionsCount: number
     isActive: number
     createdAt: number
     updatedAt: number
@@ -12672,11 +12685,15 @@ export namespace Prisma {
   export type ProfessionalPackageAvgAggregateInputType = {
     price?: true
     durationMinutes?: true
+    durationValue?: true
+    sessionsCount?: true
   }
 
   export type ProfessionalPackageSumAggregateInputType = {
     price?: true
     durationMinutes?: true
+    durationValue?: true
+    sessionsCount?: true
   }
 
   export type ProfessionalPackageMinAggregateInputType = {
@@ -12687,6 +12704,9 @@ export namespace Prisma {
     price?: true
     includeBookingFee?: true
     durationMinutes?: true
+    durationType?: true
+    durationValue?: true
+    sessionsCount?: true
     isActive?: true
     createdAt?: true
     updatedAt?: true
@@ -12700,6 +12720,9 @@ export namespace Prisma {
     price?: true
     includeBookingFee?: true
     durationMinutes?: true
+    durationType?: true
+    durationValue?: true
+    sessionsCount?: true
     isActive?: true
     createdAt?: true
     updatedAt?: true
@@ -12713,6 +12736,9 @@ export namespace Prisma {
     price?: true
     includeBookingFee?: true
     durationMinutes?: true
+    durationType?: true
+    durationValue?: true
+    sessionsCount?: true
     isActive?: true
     createdAt?: true
     updatedAt?: true
@@ -12813,6 +12839,9 @@ export namespace Prisma {
     price: number
     includeBookingFee: boolean
     durationMinutes: number | null
+    durationType: string
+    durationValue: number
+    sessionsCount: number
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -12845,6 +12874,9 @@ export namespace Prisma {
     price?: boolean
     includeBookingFee?: boolean
     durationMinutes?: boolean
+    durationType?: boolean
+    durationValue?: boolean
+    sessionsCount?: boolean
     isActive?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -12861,6 +12893,9 @@ export namespace Prisma {
     price?: boolean
     includeBookingFee?: boolean
     durationMinutes?: boolean
+    durationType?: boolean
+    durationValue?: boolean
+    sessionsCount?: boolean
     isActive?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -12875,6 +12910,9 @@ export namespace Prisma {
     price?: boolean
     includeBookingFee?: boolean
     durationMinutes?: boolean
+    durationType?: boolean
+    durationValue?: boolean
+    sessionsCount?: boolean
     isActive?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -12889,12 +12927,15 @@ export namespace Prisma {
     price?: boolean
     includeBookingFee?: boolean
     durationMinutes?: boolean
+    durationType?: boolean
+    durationValue?: boolean
+    sessionsCount?: boolean
     isActive?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProfessionalPackageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "professionalId" | "title" | "description" | "price" | "includeBookingFee" | "durationMinutes" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["professionalPackage"]>
+  export type ProfessionalPackageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "professionalId" | "title" | "description" | "price" | "includeBookingFee" | "durationMinutes" | "durationType" | "durationValue" | "sessionsCount" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["professionalPackage"]>
   export type ProfessionalPackageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     professional?: boolean | ProfessionalProfileDefaultArgs<ExtArgs>
     appointments?: boolean | ProfessionalPackage$appointmentsArgs<ExtArgs>
@@ -12921,6 +12962,9 @@ export namespace Prisma {
       price: number
       includeBookingFee: boolean
       durationMinutes: number | null
+      durationType: string
+      durationValue: number
+      sessionsCount: number
       isActive: boolean
       createdAt: Date
       updatedAt: Date
@@ -13356,6 +13400,9 @@ export namespace Prisma {
     readonly price: FieldRef<"ProfessionalPackage", 'Float'>
     readonly includeBookingFee: FieldRef<"ProfessionalPackage", 'Boolean'>
     readonly durationMinutes: FieldRef<"ProfessionalPackage", 'Int'>
+    readonly durationType: FieldRef<"ProfessionalPackage", 'String'>
+    readonly durationValue: FieldRef<"ProfessionalPackage", 'Int'>
+    readonly sessionsCount: FieldRef<"ProfessionalPackage", 'Int'>
     readonly isActive: FieldRef<"ProfessionalPackage", 'Boolean'>
     readonly createdAt: FieldRef<"ProfessionalPackage", 'DateTime'>
     readonly updatedAt: FieldRef<"ProfessionalPackage", 'DateTime'>
@@ -31830,6 +31877,9 @@ export namespace Prisma {
     price: 'price',
     includeBookingFee: 'includeBookingFee',
     durationMinutes: 'durationMinutes',
+    durationType: 'durationType',
+    durationValue: 'durationValue',
+    sessionsCount: 'sessionsCount',
     isActive: 'isActive',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -33014,6 +33064,9 @@ export namespace Prisma {
     price?: FloatFilter<"ProfessionalPackage"> | number
     includeBookingFee?: BoolFilter<"ProfessionalPackage"> | boolean
     durationMinutes?: IntNullableFilter<"ProfessionalPackage"> | number | null
+    durationType?: StringFilter<"ProfessionalPackage"> | string
+    durationValue?: IntFilter<"ProfessionalPackage"> | number
+    sessionsCount?: IntFilter<"ProfessionalPackage"> | number
     isActive?: BoolFilter<"ProfessionalPackage"> | boolean
     createdAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
     updatedAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
@@ -33029,6 +33082,9 @@ export namespace Prisma {
     price?: SortOrder
     includeBookingFee?: SortOrder
     durationMinutes?: SortOrderInput | SortOrder
+    durationType?: SortOrder
+    durationValue?: SortOrder
+    sessionsCount?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -33047,6 +33103,9 @@ export namespace Prisma {
     price?: FloatFilter<"ProfessionalPackage"> | number
     includeBookingFee?: BoolFilter<"ProfessionalPackage"> | boolean
     durationMinutes?: IntNullableFilter<"ProfessionalPackage"> | number | null
+    durationType?: StringFilter<"ProfessionalPackage"> | string
+    durationValue?: IntFilter<"ProfessionalPackage"> | number
+    sessionsCount?: IntFilter<"ProfessionalPackage"> | number
     isActive?: BoolFilter<"ProfessionalPackage"> | boolean
     createdAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
     updatedAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
@@ -33062,6 +33121,9 @@ export namespace Prisma {
     price?: SortOrder
     includeBookingFee?: SortOrder
     durationMinutes?: SortOrderInput | SortOrder
+    durationType?: SortOrder
+    durationValue?: SortOrder
+    sessionsCount?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -33083,6 +33145,9 @@ export namespace Prisma {
     price?: FloatWithAggregatesFilter<"ProfessionalPackage"> | number
     includeBookingFee?: BoolWithAggregatesFilter<"ProfessionalPackage"> | boolean
     durationMinutes?: IntNullableWithAggregatesFilter<"ProfessionalPackage"> | number | null
+    durationType?: StringWithAggregatesFilter<"ProfessionalPackage"> | string
+    durationValue?: IntWithAggregatesFilter<"ProfessionalPackage"> | number
+    sessionsCount?: IntWithAggregatesFilter<"ProfessionalPackage"> | number
     isActive?: BoolWithAggregatesFilter<"ProfessionalPackage"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"ProfessionalPackage"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ProfessionalPackage"> | Date | string
@@ -35205,6 +35270,9 @@ export namespace Prisma {
     price?: number
     includeBookingFee?: boolean
     durationMinutes?: number | null
+    durationType?: string
+    durationValue?: number
+    sessionsCount?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -35220,6 +35288,9 @@ export namespace Prisma {
     price?: number
     includeBookingFee?: boolean
     durationMinutes?: number | null
+    durationType?: string
+    durationValue?: number
+    sessionsCount?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -35233,6 +35304,9 @@ export namespace Prisma {
     price?: FloatFieldUpdateOperationsInput | number
     includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
     durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    durationType?: StringFieldUpdateOperationsInput | string
+    durationValue?: IntFieldUpdateOperationsInput | number
+    sessionsCount?: IntFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35248,6 +35322,9 @@ export namespace Prisma {
     price?: FloatFieldUpdateOperationsInput | number
     includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
     durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    durationType?: StringFieldUpdateOperationsInput | string
+    durationValue?: IntFieldUpdateOperationsInput | number
+    sessionsCount?: IntFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35262,6 +35339,9 @@ export namespace Prisma {
     price?: number
     includeBookingFee?: boolean
     durationMinutes?: number | null
+    durationType?: string
+    durationValue?: number
+    sessionsCount?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -35274,6 +35354,9 @@ export namespace Prisma {
     price?: FloatFieldUpdateOperationsInput | number
     includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
     durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    durationType?: StringFieldUpdateOperationsInput | string
+    durationValue?: IntFieldUpdateOperationsInput | number
+    sessionsCount?: IntFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35287,6 +35370,9 @@ export namespace Prisma {
     price?: FloatFieldUpdateOperationsInput | number
     includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
     durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    durationType?: StringFieldUpdateOperationsInput | string
+    durationValue?: IntFieldUpdateOperationsInput | number
+    sessionsCount?: IntFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37369,6 +37455,9 @@ export namespace Prisma {
     price?: SortOrder
     includeBookingFee?: SortOrder
     durationMinutes?: SortOrder
+    durationType?: SortOrder
+    durationValue?: SortOrder
+    sessionsCount?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -37377,6 +37466,8 @@ export namespace Prisma {
   export type ProfessionalPackageAvgOrderByAggregateInput = {
     price?: SortOrder
     durationMinutes?: SortOrder
+    durationValue?: SortOrder
+    sessionsCount?: SortOrder
   }
 
   export type ProfessionalPackageMaxOrderByAggregateInput = {
@@ -37387,6 +37478,9 @@ export namespace Prisma {
     price?: SortOrder
     includeBookingFee?: SortOrder
     durationMinutes?: SortOrder
+    durationType?: SortOrder
+    durationValue?: SortOrder
+    sessionsCount?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -37400,6 +37494,9 @@ export namespace Prisma {
     price?: SortOrder
     includeBookingFee?: SortOrder
     durationMinutes?: SortOrder
+    durationType?: SortOrder
+    durationValue?: SortOrder
+    sessionsCount?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -37408,6 +37505,8 @@ export namespace Prisma {
   export type ProfessionalPackageSumOrderByAggregateInput = {
     price?: SortOrder
     durationMinutes?: SortOrder
+    durationValue?: SortOrder
+    sessionsCount?: SortOrder
   }
 
   export type AppointmentScalarRelationFilter = {
@@ -41307,6 +41406,9 @@ export namespace Prisma {
     price?: number
     includeBookingFee?: boolean
     durationMinutes?: number | null
+    durationType?: string
+    durationValue?: number
+    sessionsCount?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41320,6 +41422,9 @@ export namespace Prisma {
     price?: number
     includeBookingFee?: boolean
     durationMinutes?: number | null
+    durationType?: string
+    durationValue?: number
+    sessionsCount?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41608,6 +41713,9 @@ export namespace Prisma {
     price?: FloatFilter<"ProfessionalPackage"> | number
     includeBookingFee?: BoolFilter<"ProfessionalPackage"> | boolean
     durationMinutes?: IntNullableFilter<"ProfessionalPackage"> | number | null
+    durationType?: StringFilter<"ProfessionalPackage"> | string
+    durationValue?: IntFilter<"ProfessionalPackage"> | number
+    sessionsCount?: IntFilter<"ProfessionalPackage"> | number
     isActive?: BoolFilter<"ProfessionalPackage"> | boolean
     createdAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
     updatedAt?: DateTimeFilter<"ProfessionalPackage"> | Date | string
@@ -42183,6 +42291,9 @@ export namespace Prisma {
     price?: number
     includeBookingFee?: boolean
     durationMinutes?: number | null
+    durationType?: string
+    durationValue?: number
+    sessionsCount?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -42197,6 +42308,9 @@ export namespace Prisma {
     price?: number
     includeBookingFee?: boolean
     durationMinutes?: number | null
+    durationType?: string
+    durationValue?: number
+    sessionsCount?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -42429,6 +42543,9 @@ export namespace Prisma {
     price?: FloatFieldUpdateOperationsInput | number
     includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
     durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    durationType?: StringFieldUpdateOperationsInput | string
+    durationValue?: IntFieldUpdateOperationsInput | number
+    sessionsCount?: IntFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42443,6 +42560,9 @@ export namespace Prisma {
     price?: FloatFieldUpdateOperationsInput | number
     includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
     durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    durationType?: StringFieldUpdateOperationsInput | string
+    durationValue?: IntFieldUpdateOperationsInput | number
+    sessionsCount?: IntFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46099,6 +46219,9 @@ export namespace Prisma {
     price?: number
     includeBookingFee?: boolean
     durationMinutes?: number | null
+    durationType?: string
+    durationValue?: number
+    sessionsCount?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -46329,6 +46452,9 @@ export namespace Prisma {
     price?: FloatFieldUpdateOperationsInput | number
     includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
     durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    durationType?: StringFieldUpdateOperationsInput | string
+    durationValue?: IntFieldUpdateOperationsInput | number
+    sessionsCount?: IntFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46342,6 +46468,9 @@ export namespace Prisma {
     price?: FloatFieldUpdateOperationsInput | number
     includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
     durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    durationType?: StringFieldUpdateOperationsInput | string
+    durationValue?: IntFieldUpdateOperationsInput | number
+    sessionsCount?: IntFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46355,6 +46484,9 @@ export namespace Prisma {
     price?: FloatFieldUpdateOperationsInput | number
     includeBookingFee?: BoolFieldUpdateOperationsInput | boolean
     durationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    durationType?: StringFieldUpdateOperationsInput | string
+    durationValue?: IntFieldUpdateOperationsInput | number
+    sessionsCount?: IntFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

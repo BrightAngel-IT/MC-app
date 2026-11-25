@@ -257,6 +257,9 @@ exports.Prisma.ProfessionalPackageScalarFieldEnum = {
   price: 'price',
   includeBookingFee: 'includeBookingFee',
   durationMinutes: 'durationMinutes',
+  durationType: 'durationType',
+  durationValue: 'durationValue',
+  sessionsCount: 'sessionsCount',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
