@@ -6,7 +6,7 @@ import { AuthContext } from '../../context/authContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { LanguageSwitchButton } from '../../components/LanguageSelectorModal';
 import api from '../../api/axios';
-import { FontAwesome5, Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { FontAwesome5, Ionicons, MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SIZES } from '../../styles/theme';
 import TimeFilter from '../../components/TimeFilter';
 import RecentsList from '../../components/RecentsList';
