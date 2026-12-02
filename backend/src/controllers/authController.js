@@ -1,8 +1,15 @@
 const jwt = require('jsonwebtoken'); // Force nodemon restart
 const bcrypt = require('bcrypt'); // Added comment to restart nodemon
+const crypto = require('crypto');
 const prisma = require('../../db');
 const { saveBase64Image } = require('../utils/fileUpload');
 const { sendNotification } = require('../services/notificationService');
+
+const ALLOWED_GOOGLE_CLIENT_IDS = [
+    process.env.GOOGLE_WEB_CLIENT_ID || '77946810704-vat86rbkekt8e99i3dvouvab9cj7tobt.apps.googleusercontent.com',
+    process.env.GOOGLE_ANDROID_CLIENT_ID || '77946810704-a55dgct129a08con9cc61oukan3b2eh3.apps.googleusercontent.com',
+    process.env.GOOGLE_IOS_CLIENT_ID || '77946810704-8opk5vhanr1qrj4gp6apiinc1r8cui28.apps.googleusercontent.com',
+].filter(Boolean);
 
 
 const JWT_SECRET = process.env.JWT_SECRET_KEY;
@@ -164,7 +171,24 @@ exports.updatePushToken = async (req, res) => {
         const { expoPushToken } = req.body;
         const userId = req.user.id; // from verifyToken middleware
         
+        if (expoPushToken === null || expoPushToken === '') {
+            await prisma.user.update({
+                where: { id: userId },
+                data: { expoPushToken: null }
+            });
+            return res.status(200).json({ message: "Push token cleared successfully" });
+        }
+
         if (expoPushToken) {
+            // Detach this device token from any other user previously logged in on this same device
+            await prisma.user.updateMany({
+                where: {
+                    expoPushToken,
+                    id: { not: userId }
+                },
+                data: { expoPushToken: null }
+            });
+
             await prisma.user.update({
                 where: { id: userId },
                 data: { expoPushToken }
@@ -232,6 +256,145 @@ exports.getMe = async (req, res) => {
     } catch (error) {
         console.log(error);
         return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+exports.googleLogin = async (req, res) => {
+    try {
+        const { idToken, accessToken } = req.body;
+
+        if (!idToken && !accessToken) {
+            return res.status(400).json({ message: 'Google token is required' });
+        }
+
+        let googleEmail = null;
+        let googleName = null;
+        let emailVerified = false;
+
+        if (idToken) {
+            const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+            const tokenData = await verifyRes.json();
+
+            if (!verifyRes.ok || tokenData.error || !tokenData.email) {
+                return res.status(401).json({ message: 'Invalid or expired Google ID token' });
+            }
+
+            if (!ALLOWED_GOOGLE_CLIENT_IDS.includes(tokenData.aud)) {
+                return res.status(401).json({ message: 'Google token was not issued for this app' });
+            }
+
+            googleEmail = tokenData.email;
+            googleName = tokenData.name || tokenData.given_name || '';
+            emailVerified = tokenData.email_verified === true || tokenData.email_verified === 'true';
+        } else if (accessToken) {
+            const tokenInfoRes = await fetch(`https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${encodeURIComponent(accessToken)}`);
+            const tokenInfo = await tokenInfoRes.json();
+
+            if (!tokenInfoRes.ok || tokenInfo.error) {
+                return res.status(401).json({ message: 'Invalid or expired Google access token' });
+            }
+
+            const tokenAudience = tokenInfo.aud || tokenInfo.azp;
+            if (!ALLOWED_GOOGLE_CLIENT_IDS.includes(tokenAudience)) {
+                return res.status(401).json({ message: 'Google token was not issued for this app' });
+            }
+
+            const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${accessToken}` }
+            });
+            const userInfo = await userInfoRes.json();
+
+            if (!userInfoRes.ok || !userInfo.email) {
+                return res.status(401).json({ message: 'Could not retrieve verified Google profile' });
+            }
+
+            googleEmail = userInfo.email;
+            googleName = userInfo.name || userInfo.given_name || '';
+            emailVerified = userInfo.email_verified === true || userInfo.email_verified === 'true';
+        }
+
+        if (!googleEmail || !emailVerified) {
+            return res.status(401).json({ message: 'Your Google email address must be verified to sign in.' });
+        }
+
+        const email = googleEmail.trim().toLowerCase();
+
+        // Check blacklist
+        const rejectedRecord = await prisma.rejectedRecord.findFirst({ where: { email } });
+        if (rejectedRecord) {
+            return res.status(403).json({
+                message: 'Your previous application was rejected. Please contact the admin via admin@medicalcare.com for support.'
+            });
+        }
+
+        let user = await prisma.user.findUnique({ where: { email } });
+        let isNewUser = false;
+
+        if (user) {
+            // Strictly allow ONLY Patients (or Overseas Guardians) to use Google Sign-In
+            if (user.role !== 'PATIENT' && user.role !== 'OVERSEAS_GUARDIAN') {
+                return res.status(403).json({
+                    message: 'Google Sign-In is only available for Patients. Healthcare professionals, pharmacists, and admins please sign in with your email and password.'
+                });
+            }
+
+            if (user.verificationStatus === 'REJECTED') {
+                return res.status(403).json({
+                    message: 'Your account was rejected. Please contact admin@medicalcare.com for support.'
+                });
+            }
+
+            // Ensure patientProfile exists
+            const existingProfile = await prisma.patientProfile.findUnique({ where: { userId: user.id } });
+            if (!existingProfile) {
+                await prisma.patientProfile.create({
+                    data: {
+                        userId: user.id,
+                        fullName: user.fullName || googleName || email.split('@')[0]
+                    }
+                });
+            }
+        } else {
+            // Auto-create a verified PATIENT account
+            isNewUser = true;
+            const randomSecret = crypto.randomBytes(32).toString('hex');
+            const passwordHash = await bcrypt.hash(randomSecret, 10);
+            const displayName = (googleName || '').trim() || email.split('@')[0];
+
+            user = await prisma.user.create({
+                data: {
+                    email,
+                    passwordHash,
+                    fullName: displayName,
+                    role: 'PATIENT',
+                    verificationStatus: 'APPROVED'
+                }
+            });
+
+            await prisma.patientProfile.create({
+                data: {
+                    userId: user.id,
+                    fullName: displayName
+                }
+            });
+        }
+
+        const token = jwt.sign(
+            { id: user.id, role: user.role, verificationStatus: user.verificationStatus },
+            JWT_SECRET,
+            { expiresIn: '1h' }
+        );
+
+        const { passwordHash: _ignored, ...safeUser } = user;
+        return res.status(isNewUser ? 201 : 200).json({
+            message: isNewUser ? 'Patient account created with Google' : 'Google Login Successful',
+            token,
+            user: safeUser,
+            isNewUser
+        });
+    } catch (error) {
+        console.error('Google Login Error:', error);
+        return res.status(500).json({ message: 'Google Sign-In failed. Please try again.' });
     }
 };
 

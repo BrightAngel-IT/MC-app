@@ -6,6 +6,7 @@ import { AuthContext } from '../../context/authContext';
 import { useTheme } from '../../context/themeContext';
 import { SIZES } from '../../styles/theme';
 import { Ionicons } from '@expo/vector-icons';
+import GooglePatientAuthButton from '../../components/GooglePatientAuthButton';
 
 
 const RegisterScreen = ({ navigation }) => {
@@ -226,6 +227,20 @@ const RegisterScreen = ({ navigation }) => {
             )
           })}
         </View>
+
+        {role === 'PATIENT' && (
+          <View style={styles.googleSection}>
+            <GooglePatientAuthButton
+              mode="signup"
+              onError={(msg) => setErrors(prev => ({ ...prev, general: msg }))}
+            />
+            <View style={styles.dividerContainer}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>OR REGISTER WITH EMAIL</Text>
+              <View style={styles.dividerLine} />
+            </View>
+          </View>
+        )}
 
         <View style={styles.inputContainer}>
           <Text style={styles.label}>{role === 'ELDER_HOME' ? 'Elder Home Name *' : 'Full Name *'}</Text>
@@ -787,6 +802,26 @@ const getStyles = (colors) => StyleSheet.create({
     borderRadius: SIZES.radius,
     marginTop: 8,
     resizeMode: 'cover',
+  },
+  googleSection: {
+    marginBottom: 8,
+  },
+  dividerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 18,
+    marginBottom: 8,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    marginHorizontal: 10,
+    color: colors.textMuted,
+    fontSize: 11,
+    fontWeight: '600',
   }
 });
 

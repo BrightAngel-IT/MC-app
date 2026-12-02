@@ -99,7 +99,7 @@ export default function NotificationsScreen({ navigation }) {
     }
 
     // 5. SOS EMERGENCY
-    if (item.type === 'SOS') {
+    if (item.type === 'SOS' || item.type === 'EMERGENCY_SOS' || item.type === 'SOS_COMPLETED') {
       if (role === 'PARAMEDIC') {
         navigation.navigate('ProfessionalApp', { screen: 'SOSRequests', params: { sosId: item.relatedId } });
       } else if (rootStack === 'PatientApp') {
@@ -108,8 +108,18 @@ export default function NotificationsScreen({ navigation }) {
       return;
     }
 
-    // 6. ACCOUNT APPROVAL NOTIFICATIONS
-    if (titleLower.includes('approved') || msgLower.includes('approved')) {
+    // 6. PAYMENT, PAYOUT & WALLET
+    if (item.type === 'PAYMENT' || item.type === 'PAYOUT' || item.type === 'WALLET') {
+      if (rootStack === 'ProfessionalApp') {
+        navigation.navigate('ProfessionalApp', { screen: 'ProfessionalHome' });
+      } else if (rootStack === 'PatientApp') {
+        navigation.navigate('PatientApp', { screen: 'MainTabs', params: { screen: 'AppointmentsTab' } });
+      }
+      return;
+    }
+
+    // 7. ACCOUNT APPROVAL / REJECTION NOTIFICATIONS
+    if (item.type === 'ACCOUNT_APPROVED' || item.type === 'ACCOUNT_REJECTED' || item.type === 'ACCOUNT_PENDING' || titleLower.includes('approved') || msgLower.includes('approved')) {
       if (rootStack === 'ElderHomeApp') navigation.navigate('ElderHomeApp', { screen: 'ElderHomeHome' });
       else if (rootStack === 'ProfessionalApp') navigation.navigate('ProfessionalApp', { screen: 'ProfessionalHome' });
       else if (rootStack === 'VendorApp') navigation.navigate('VendorApp', { screen: 'VendorHome' });
@@ -117,7 +127,7 @@ export default function NotificationsScreen({ navigation }) {
       return;
     }
 
-    // 7. General fallback
+    // 8. General fallback
     if (rootStack === 'ElderHomeApp') {
       navigation.navigate('ElderHomeApp', { screen: 'ElderHomeHome' });
     } else if (rootStack === 'ProfessionalApp') {
@@ -136,14 +146,21 @@ export default function NotificationsScreen({ navigation }) {
     if (item.type === 'MESSAGE') return 'chatbubble-ellipses';
     if (item.type === 'ORDER') return 'cube';
     if (item.type === 'PRESCRIPTION') return 'document-text';
-    if (item.type === 'SOS') return 'alert-circle';
+    if (item.type === 'SOS' || item.type === 'EMERGENCY_SOS' || item.type === 'SOS_COMPLETED') return 'alert-circle';
+    if (item.type === 'PAYMENT' || item.type === 'PAYOUT' || item.type === 'WALLET') return 'wallet';
+    if (item.type === 'REVIEW') return 'star';
+    if (item.type === 'ACCOUNT_APPROVED') return 'checkmark-circle';
+    if (item.type === 'ACCOUNT_REJECTED') return 'close-circle';
     if (titleLower.includes('approval') || titleLower.includes('registration') || msgLower.includes('approval')) return 'person-add';
     return 'notifications';
   };
 
   const getNotificationColor = (item) => {
     const titleLower = (item.title || '').toLowerCase();
-    if (item.type === 'SOS') return colors.danger || '#ef4444';
+    if (item.type === 'SOS' || item.type === 'EMERGENCY_SOS' || item.type === 'ACCOUNT_REJECTED') return colors.danger || '#ef4444';
+    if (item.type === 'ACCOUNT_APPROVED' || item.type === 'SOS_COMPLETED') return '#10b981';
+    if (item.type === 'PAYMENT' || item.type === 'PAYOUT' || item.type === 'WALLET') return '#f59e0b';
+    if (item.type === 'REVIEW') return '#eab308';
     if (titleLower.includes('approval') || titleLower.includes('registration')) return '#0ea5e9';
     if (item.type === 'APPOINTMENT') return '#10b981';
     if (item.type === 'ORDER') return '#8b5cf6';

@@ -1,4 +1,5 @@
 const prisma = require('../../db');
+const { sendNotification, sendNotificationToAdmins } = require('../services/notificationService');
 
 exports.getMyWallet = async (req, res) => {
     try {
@@ -102,6 +103,13 @@ exports.blockwallets = async (req, res) => {
                 data: { isWalletBlocked: true },
                 include: { user: true }
             });
+            await sendNotification(
+                updated.userId,
+                'Wallet Blocked ⚠️',
+                `Your wallet has been blocked by Admin due to outstanding commission dues (Balance: Rs. ${Number(updated.walletBalance || 0).toFixed(2)}). Please settle your dues to continue receiving bookings.`,
+                'WALLET',
+                updated.id
+            );
             return res.status(200).json({ message: `Wallet for ${updated.user.fullName} blocked successfully!`, profile: updated });
         }
 
@@ -127,6 +135,17 @@ exports.blockwallets = async (req, res) => {
                 where: { id: { in: blockedIds } },
                 data: { isWalletBlocked: true }
             });
+            await Promise.all(
+                overdueProfessionals.map(p =>
+                    sendNotification(
+                        p.userId,
+                        'Wallet Blocked — Overdue Commission ⚠️',
+                        `Your wallet has been blocked because your commission dues (Rs. ${Math.abs(Number(p.walletBalance || 0)).toFixed(2)}) are overdue by more than 30 days. Please settle via PayHere in the app.`,
+                        'WALLET',
+                        p.id
+                    )
+                )
+            );
         }
 
         return res.status(200).json({
@@ -153,6 +172,14 @@ exports.unblockWallet = async (req, res) => {
             data: { isWalletBlocked: false },
             include: { user: true }
         });
+
+        await sendNotification(
+            updated.userId,
+            'Wallet Unblocked ✅',
+            'Your wallet has been unblocked by Admin. You can now continue receiving appointments and services.',
+            'WALLET',
+            updated.id
+        );
 
         return res.status(200).json({
             message: `Wallet for ${updated.user.fullName} unblocked successfully!`,
@@ -438,6 +465,27 @@ exports.handlePayHereNotify = async (req, res) => {
                             })
                         ]);
                         console.log(`[PayHere Webhook] Cleared appointment payment for Apt ID: ${appointmentId}`);
+
+                        await sendNotification(
+                            appointment.professional.userId,
+                            'Card Payment Received 💳',
+                            `Patient ${appointment.patient?.user?.fullName || 'Patient'} completed card payment of Rs. ${totalFee.toFixed(2)}. Your wallet was credited Rs. ${professionalIncome.toFixed(2)}.`,
+                            'PAYMENT',
+                            appointment.id
+                        );
+                        await sendNotification(
+                            appointment.patient.userId,
+                            'Payment Confirmed ✅',
+                            `Your card payment of Rs. ${totalFee.toFixed(2)} for ${appointment.professional?.user?.fullName || 'your appointment'} has been confirmed.`,
+                            'PAYMENT',
+                            appointment.id
+                        );
+                        await sendNotificationToAdmins(
+                            'Appointment Payment Cleared 💳',
+                            `${appointment.patient?.user?.fullName || 'Patient'} paid Rs. ${totalFee.toFixed(2)} (PayHere) for ${appointment.professional?.user?.fullName || 'Professional'}.`,
+                            'PAYMENT',
+                            appointment.id
+                        );
                     }
                 }
             } else {
@@ -460,7 +508,8 @@ exports.handlePayHereNotify = async (req, res) => {
                     }
 
                     const professional = await prisma.professionalProfile.findUnique({
-                        where: { id: professionalId }
+                        where: { id: professionalId },
+                        include: { user: true }
                     });
 
                     if (professional) {
@@ -491,6 +540,20 @@ exports.handlePayHereNotify = async (req, res) => {
                         ]);
 
                         console.log(`Successfully settled due of Rs. ${paidAmount} for Professional ID: ${professionalId}`);
+
+                        await sendNotification(
+                            professional.userId,
+                            'Commission Due Settled ✅',
+                            `Your commission settlement of Rs. ${paidAmount.toFixed(2)} was confirmed and your wallet is active.`,
+                            'WALLET',
+                            professional.id
+                        );
+                        await sendNotificationToAdmins(
+                            'Commission Settlement Received 💰',
+                            `${professional.user?.fullName || 'A professional'} settled Rs. ${paidAmount.toFixed(2)} in commission dues via PayHere.`,
+                            'PAYMENT',
+                            professional.id
+                        );
                     }
                 }
             }
@@ -560,6 +623,20 @@ exports.verifyAndSettleDue = async (req, res) => {
                 }
             })
         ]);
+
+        await sendNotification(
+            professional.userId,
+            'Commission Due Settled ✅',
+            `Your commission settlement of Rs. ${settleAmount.toFixed(2)} has been confirmed and your wallet is active.`,
+            'WALLET',
+            professional.id
+        );
+        await sendNotificationToAdmins(
+            'Commission Settlement Received 💰',
+            `${professional.user?.fullName || 'A professional'} settled Rs. ${settleAmount.toFixed(2)} in commission dues via PayHere.`,
+            'PAYMENT',
+            professional.id
+        );
 
         return res.status(200).json({
             message: "Wallet due settled and unblocked successfully!",
@@ -633,6 +710,13 @@ exports.requestPayout = async (req, res) => {
                 status: 'PENDING'
             }
         });
+
+        await sendNotificationToAdmins(
+            'New Payout Request 🏦',
+            `${professional.user?.fullName || 'A professional'} requested a withdrawal of Rs. ${reqAmount.toFixed(2)} to ${bankName} (${accountNumber}).`,
+            'PAYOUT',
+            payoutRequest.id
+        );
 
         return res.status(201).json({
             message: "Withdrawal request submitted! Amount will be deducted from your wallet once Admin transfers the payment.",
@@ -751,6 +835,14 @@ exports.processPayoutRequest = async (req, res) => {
                 })
             ]);
 
+            await sendNotification(
+                payoutReq.professional.userId,
+                'Payout Approved & Transferred 🏦✅',
+                `Your withdrawal of Rs. ${reqAmount.toFixed(2)} to ${payoutReq.bankName} (${payoutReq.accountNumber}) has been approved and transferred. Ref: ${referenceNumber || 'BANK-TRANSFER'}.`,
+                'PAYOUT',
+                payoutReq.id
+            );
+
             return res.status(200).json({
                 message: "Payout approved, funds transferred, and doctor wallet updated successfully!",
                 payoutRequest: updated,
@@ -766,6 +858,14 @@ exports.processPayoutRequest = async (req, res) => {
                     processedAt: new Date()
                 }
             });
+
+            await sendNotification(
+                payoutReq.professional.userId,
+                'Payout Request Declined',
+                `Your withdrawal request of Rs. ${Number(payoutReq.amount).toFixed(2)} was declined by Admin.${adminNote ? ' Note: ' + adminNote : ''}`,
+                'PAYOUT',
+                payoutReq.id
+            );
 
             return res.status(200).json({
                 message: "Payout request rejected.",

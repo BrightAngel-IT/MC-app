@@ -5,6 +5,7 @@ const { protect } = require('../middleware/authMiddleware');
 const router = express.Router();
 
 router.get('/profile', protect, patientController.getProfile);
+router.put('/profile', protect, patientController.updateProfile);
 
 // Search endpoints
 router.get('/doctors', protect, patientController.getVerifiedDoctors);

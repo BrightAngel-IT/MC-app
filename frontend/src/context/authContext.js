@@ -73,7 +73,30 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const googleLogin = async ({ idToken, accessToken }) => {
+    try {
+      const response = await api.post('/auth/google', { idToken, accessToken });
+      const { token, user: googleUser, isNewUser } = response.data;
+
+      await AsyncStorage.setItem('userToken', token);
+      await AsyncStorage.setItem('userData', JSON.stringify(googleUser));
+      setUser(googleUser);
+      return { success: true, isNewUser };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Google Sign-In failed'
+      };
+    }
+  };
+
   const logout = async () => {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (token) {
+        await api.put('/auth/push-token', { expoPushToken: null }).catch(() => {});
+      }
+    } catch (e) {}
     await AsyncStorage.removeItem('userToken');
     await AsyncStorage.removeItem('userData');
     setUser(null);
@@ -91,7 +114,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, checkStatus }}>
+    <AuthContext.Provider value={{ user, loading, login, register, googleLogin, logout, checkStatus }}>
       {children}
     </AuthContext.Provider>
   );

@@ -131,18 +131,25 @@ exports.updateOrders = async(req, res) => {
         });
 
         // Send push notification to patient
-        let notifMessage = status ? `Your order status was updated to ${status}.` : `You received a message regarding your order.`;
-        if (status === 'ACCEPTED' || status === 'COMPLETED') {
-            notifMessage = `Your prescription order was accepted by ${updatedOrders.pharmacist?.businessName || 'Pharmacy'}. Bill amount: Rs. ${updatedOrders.totalAmount.toFixed(2)}`;
-        } else if (status === 'REJECTED') {
-            notifMessage = `Prescription order was declined by ${updatedOrders.pharmacist?.businessName || 'Pharmacy'}.${rejectionReason ? ' Reason: ' + rejectionReason : ''}`;
+        const pharmacyName = updatedOrders.pharmacist?.businessName || 'Pharmacy';
+        const isPrescriptionOrder = Boolean(updatedOrders.prescriptionId);
+        const orderLabel = isPrescriptionOrder ? 'prescription order' : 'pharmacy order';
+        const notifTitle = isPrescriptionOrder ? 'Prescription Order Update 💊' : 'Pharmacy Order Update 💊';
+
+        let notifMessage = status ? `Your ${orderLabel} status was updated to ${status} by ${pharmacyName}.` : `New message from ${pharmacyName} regarding your order.`;
+        if (status === 'ACCEPTED') {
+            notifMessage = `Your ${orderLabel} was accepted by ${pharmacyName}. Bill amount: Rs. ${Number(updatedOrders.totalAmount || 0).toFixed(2)}`;
+        } else if (status === 'COMPLETED') {
+            notifMessage = `Your ${orderLabel} from ${pharmacyName} is completed! Total: Rs. ${Number(updatedOrders.totalAmount || 0).toFixed(2)}`;
+        } else if (status === 'REJECTED' || status === 'CANCELED') {
+            notifMessage = `Your ${orderLabel} was declined by ${pharmacyName}.${rejectionReason ? ' Reason: ' + rejectionReason : ''}`;
         } else if (vendorNotes && vendorNotes.trim() !== '') {
-            notifMessage = `New message on order: ${vendorNotes}`;
+            notifMessage = `Message from ${pharmacyName}: ${vendorNotes}`;
         }
 
         await notificationService.sendNotification(
             updatedOrders.patient.userId,
-            "Prescription Order Update",
+            notifTitle,
             notifMessage,
             "ORDER",
             updatedOrders.id

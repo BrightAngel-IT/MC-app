@@ -4,6 +4,7 @@ import { AuthContext } from '../../context/authContext';
 import { useTheme } from '../../context/themeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { LanguageSwitchButton } from '../../components/LanguageSelectorModal';
+import GooglePatientAuthButton from '../../components/GooglePatientAuthButton';
 import { SIZES } from '../../styles/theme';
 
 const LoginScreen = ({ navigation }) => {
@@ -94,6 +95,14 @@ const LoginScreen = ({ navigation }) => {
             <Text style={styles.loginButtonText}>{t('sign_in')}</Text>
           )}
         </TouchableOpacity>
+
+        <View style={styles.dividerContainer}>
+          <View style={styles.dividerLine} />
+          <Text style={styles.dividerText}>OR</Text>
+          <View style={styles.dividerLine} />
+        </View>
+
+        <GooglePatientAuthButton mode="signin" onError={setErrorMsg} />
 
         <View style={styles.registerContainer}>
           <Text style={styles.registerText}>{t('dont_have_account')} </Text>
@@ -188,6 +197,22 @@ const getStyles = (colors) => StyleSheet.create({
     color: colors.danger,
     marginBottom: 16,
     textAlign: 'center',
+  },
+  dividerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 18,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    marginHorizontal: 12,
+    color: colors.textMuted,
+    fontSize: 12,
+    fontWeight: '600',
   },
   registerContainer: {
     flexDirection: 'row',

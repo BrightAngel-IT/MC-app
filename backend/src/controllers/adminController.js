@@ -1,5 +1,6 @@
 const prisma = require('../../db');
 const { getDateFilter } = require('../utils/dateFilter');
+const { sendNotification } = require('../services/notificationService');
 
 exports.getPending = async(req,res)=>{
     try{
@@ -39,6 +40,20 @@ exports.approveUser = async(req,res)=>{
             console.log('Error creating approval activity log:', logErr.message);
         }
 
+        // Notify the approved healthcare professional / pharmacist / elder home
+        try {
+            const roleLabel = (updatedUser.role || 'Account').replace(/_/g, ' ');
+            await sendNotification(
+                userId,
+                'Registration Approved! ✅',
+                `Congratulations ${updatedUser.fullName}! Your ${roleLabel} registration documents have been verified and approved by Admin. You can now use all features.`,
+                'ACCOUNT_APPROVED',
+                userId
+            );
+        } catch (notifErr) {
+            console.log('Error sending approval notification:', notifErr.message);
+        }
+
         return res.status(200).json({message: 'User approved successfully', updatedUser});
     } catch (error) {
         console.log(error);
@@ -53,6 +68,20 @@ exports.rejectUser = async(req,res)=>{
             where: {id: userId},
             data: {verificationStatus: "REJECTED"}
         });
+
+        try {
+            const roleLabel = (updatedUser.role || 'Account').replace(/_/g, ' ');
+            await sendNotification(
+                userId,
+                'Registration Application Update',
+                `Hello ${updatedUser.fullName}, your ${roleLabel} registration documents were not approved by Admin. Please contact support for more details.`,
+                'ACCOUNT_REJECTED',
+                userId
+            );
+        } catch (notifErr) {
+            console.log('Error sending rejection notification:', notifErr.message);
+        }
+
         return res.status(200).json({message: 'User rejected successfully', updatedUser});
     } catch (error) {
         console.log(error);
@@ -67,6 +96,19 @@ exports.undoRejectUser = async(req,res)=>{
             where: {id: userId},
             data: {verificationStatus: "PENDING"}
         });
+
+        try {
+            await sendNotification(
+                userId,
+                'Application Under Review',
+                `Hello ${updatedUser.fullName}, Admin has moved your registration application back to pending review.`,
+                'ACCOUNT_PENDING',
+                userId
+            );
+        } catch (notifErr) {
+            console.log('Error sending undo-reject notification:', notifErr.message);
+        }
+
         return res.status(200).json({message: 'User returned to pending successfully', updatedUser});
     } catch (error) {
         console.log(error);

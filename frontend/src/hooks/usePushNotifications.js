@@ -20,10 +20,12 @@ export function usePushNotifications() {
     const Device = require('expo-device');
     const Constants = require('expo-constants').default;
 
-    // Set notification presentation options (sound, alert, badge)
+    // Set notification presentation options (heads-up banner, list, sound, badge)
     Notifications.setNotificationHandler({
       handleNotification: async () => ({
         shouldShowAlert: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
         shouldPlaySound: true,
         shouldSetBadge: true,
       }),
@@ -33,28 +35,17 @@ export function usePushNotifications() {
       let token = null;
 
       if (Device.isDevice) {
-        const { status: existingStatus } = await Notifications.getPermissionsAsync();
-        let finalStatus = existingStatus;
-
-        if (existingStatus !== 'granted') {
-          const { status } = await Notifications.requestPermissionsAsync();
-          finalStatus = status;
-        }
-
-        if (finalStatus !== 'granted') {
-          console.log('Push notification permission not granted.');
-          return null;
-        }
-
-        // Setup Android Notification Channels:
-        // 1. Standard Medical Notifications
+        // Setup Android Notification Channels BEFORE requesting permission (required on Android 13+)
         if (Platform.OS === 'android') {
           await Notifications.setNotificationChannelAsync('default', {
             name: 'Medical Care Notifications',
-            importance: Notifications.AndroidImportance.HIGH,
+            importance: Notifications.AndroidImportance.MAX,
             vibrationPattern: [0, 250, 250, 250],
             lightColor: '#0891b2',
             sound: 'default',
+            enableVibrate: true,
+            showBadge: true,
+            lockscreenVisibility: Notifications.AndroidNotificationVisibility?.PUBLIC,
           });
 
           // 2. High-Priority Siren Emergency SOS Channel (Louder & Urgent Vibration)
@@ -66,7 +57,22 @@ export function usePushNotifications() {
             sound: 'default',
             bypassDnd: true, // Rings even in Do Not Disturb if allowed
             enableVibrate: true,
+            showBadge: true,
+            lockscreenVisibility: Notifications.AndroidNotificationVisibility?.PUBLIC,
           });
+        }
+
+        const { status: existingStatus } = await Notifications.getPermissionsAsync();
+        let finalStatus = existingStatus;
+
+        if (existingStatus !== 'granted') {
+          const { status } = await Notifications.requestPermissionsAsync();
+          finalStatus = status;
+        }
+
+        if (finalStatus !== 'granted') {
+          console.log('Push notification permission not granted.');
+          return null;
         }
 
         const projectId = Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
@@ -104,10 +110,18 @@ export function usePushNotifications() {
     return () => {
       isMounted = false;
       if (notificationListener.current) {
-        Notifications.removeNotificationSubscription(notificationListener.current);
+        if (typeof notificationListener.current.remove === 'function') {
+          notificationListener.current.remove();
+        } else if (typeof Notifications.removeNotificationSubscription === 'function') {
+          Notifications.removeNotificationSubscription(notificationListener.current);
+        }
       }
       if (responseListener.current) {
-        Notifications.removeNotificationSubscription(responseListener.current);
+        if (typeof responseListener.current.remove === 'function') {
+          responseListener.current.remove();
+        } else if (typeof Notifications.removeNotificationSubscription === 'function') {
+          Notifications.removeNotificationSubscription(responseListener.current);
+        }
       }
     };
   }, []);

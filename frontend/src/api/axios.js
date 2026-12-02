@@ -7,7 +7,7 @@ const isLocalWeb = Platform.OS === 'web' && typeof window !== 'undefined' && (wi
 
 const isHostedWeb = Platform.OS === 'web' && typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
 
-const LOCAL_IP_USE = true;
+const LOCAL_IP_USE = false;
 
 const LOCAL_IP_URL = 'http://192.168.1.17:5000/api';
 

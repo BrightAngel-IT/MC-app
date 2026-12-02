@@ -220,10 +220,24 @@ exports.completeAppointment = async (req, res) => {
         }
 
         try {
+            const profRole = appointment.professional?.user?.role;
+            const profDisplayName = profRole === 'DOCTOR'
+                ? `Dr. ${appointment.professional.user.fullName}`
+                : appointment.professional.user.fullName;
+            const totalFee = Number(appointment.totalAmount) || 0;
+            const finalMethod = selectedMethod || appointment.paymentMethod || 'CASH';
+
+            let completionMsg = `Your appointment with ${profDisplayName} has been completed.`;
+            if (finalMethod === 'CARD' && appointment.paymentStatus !== 'PAID' && totalFee > 0) {
+                completionMsg = `Your appointment with ${profDisplayName} is complete. Please proceed to pay Rs. ${totalFee.toFixed(2)} via Card in the app.`;
+            } else if (totalFee > 0) {
+                completionMsg = `Your appointment with ${profDisplayName} is complete. Payment of Rs. ${totalFee.toFixed(2)} (${finalMethod}) has been recorded.`;
+            }
+
             await notificationService.sendNotification(
                 appointment.patient.userId,
-                "Appointment Completed",
-                `Your appointment with Dr. ${appointment.professional.user.fullName} has been completed.`,
+                "Appointment Completed ✅",
+                completionMsg,
                 "APPOINTMENT",
                 appointment.id
             );

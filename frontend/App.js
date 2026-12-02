@@ -1,6 +1,9 @@
 import 'react-native-gesture-handler';
 import React from 'react';
+import * as WebBrowser from 'expo-web-browser';
 import { useFonts } from 'expo-font';
+
+WebBrowser.maybeCompleteAuthSession();
 import { Ionicons, FontAwesome5, MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { AuthProvider } from './src/context/authContext';
 import { ThemeProvider } from './src/context/themeContext';

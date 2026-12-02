@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, useEffect, useCallback, use
 import { View, Text, TouchableOpacity, StyleSheet, Animated, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePushNotifications } from '../hooks/usePushNotifications';
+import { AuthContext } from './authContext';
 import api from '../api/axios';
 
 const NotificationContext = createContext();
@@ -9,6 +10,7 @@ const NotificationContext = createContext();
 export const useNotifications = () => useContext(NotificationContext);
 
 export const NotificationProvider = ({ children }) => {
+  const { user } = useContext(AuthContext);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const { expoPushToken, notification: pushNotification } = usePushNotifications();
@@ -65,28 +67,38 @@ export const NotificationProvider = ({ children }) => {
   }, []);
 
   const sendPushTokenToServer = useCallback(async () => {
-    if (!expoPushToken) return;
+    if (!expoPushToken || !user?.id) return;
     try {
       const token = await AsyncStorage.getItem('userToken');
       if (!token) return;
 
       await api.put('/auth/push-token', { expoPushToken });
+      console.log('Push token synced to server for user:', user.id);
     } catch (error) {
       console.error('Failed to update push token', error);
     }
-  }, [expoPushToken]);
+  }, [expoPushToken, user?.id]);
 
+  // Reset state on logout, and immediately sync push token + fetch notifications on login
   useEffect(() => {
+    if (!user?.id) {
+      setNotifications([]);
+      setUnreadCount(0);
+      prevNotificationsRef.current = [];
+      initialFetchDone.current = false;
+      return;
+    }
+
     fetchNotifications();
     sendPushTokenToServer();
     
-    // Set up polling every 5 seconds for unread count
+    // Set up polling every 5 seconds for unread count while logged in
     const interval = setInterval(() => {
       fetchNotifications();
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [fetchNotifications, sendPushTokenToServer]);
+  }, [user?.id, fetchNotifications, sendPushTokenToServer]);
 
   // If a push notification arrives while app is open, refresh
   useEffect(() => {

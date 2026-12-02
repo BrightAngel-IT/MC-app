@@ -15,25 +15,194 @@ const prisma = require('../../db');
 const { getDateFilter } = require('../utils/dateFilter');
 const notificationService = require('../services/notificationService');
 
+const PATIENT_FIELD_LABELS = {
+    phone: 'Phone Number',
+    address: 'Home Address',
+    nicNumber: 'NIC Number',
+    emergencyContact: 'Emergency Contact',
+    dob: 'Date of Birth',
+};
+
+const getPatientMissingFields = (patientProfile) => {
+    const missing = [];
+    if (!patientProfile?.user?.phone || !patientProfile.user.phone.trim()) missing.push('phone');
+    if (!patientProfile?.address || !patientProfile.address.trim()) missing.push('address');
+    if (!patientProfile?.nicNumber || !patientProfile.nicNumber.trim()) missing.push('nicNumber');
+    if (!patientProfile?.emergencyContact || !patientProfile.emergencyContact.trim()) missing.push('emergencyContact');
+    if (!patientProfile?.dob) missing.push('dob');
+    return missing;
+};
+
+const getPatientCompletionPercentage = (missingFields) => {
+    const total = 5;
+    const completed = Math.max(0, total - (missingFields?.length || 0));
+    return Math.round((completed / total) * 100);
+};
+
 exports.getProfile = async(req,res) => {
     try {
-        const getPatient = await prisma.patientProfile.findUnique({
+        let getPatient = await prisma.patientProfile.findUnique({
             where: {userId:req.user.id},
             include:{
                 user: {
                     select: {
+                        id: true,
                         email: true,
                         fullName: true,
-                        phone: true
+                        phone: true,
+                        role: true
                     }
                 }
             }
-        })
+        });
+
+        // Auto-create patient profile if missing (e.g. legacy or OAuth account)
+        if (!getPatient && (req.user.role === 'PATIENT' || req.user.role === 'OVERSEAS_GUARDIAN')) {
+            getPatient = await prisma.patientProfile.create({
+                data: {
+                    userId: req.user.id,
+                    fullName: req.user.fullName || 'Patient'
+                },
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            email: true,
+                            fullName: true,
+                            phone: true,
+                            role: true
+                        }
+                    }
+                }
+            });
+        }
 
         if(!getPatient) return res.status(404).json({message: 'Patient not found'});
-        return res.status(200).json({message: 'Profile fetched successfully', getPatient});
+
+        const missingFields = getPatientMissingFields(getPatient);
+        const completionPercentage = getPatientCompletionPercentage(missingFields);
+        return res.status(200).json({
+            message: 'Profile fetched successfully',
+            getPatient,
+            missingFields,
+            completionPercentage,
+            isProfileComplete: missingFields.length === 0
+        });
     } catch (error) {
         console.log(error);
+        return res.status(500).json({ message: 'Failed to fetch patient profile' });
+    }
+};
+
+exports.updateProfile = async (req, res) => {
+    try {
+        const { fullName, phone, address, nicNumber, emergencyContact, dob } = req.body;
+
+        if (phone && !/^\d{10}$/.test(String(phone).trim())) {
+            return res.status(400).json({ message: 'Phone number must be exactly 10 digits' });
+        }
+
+        if (emergencyContact && !/^\d{10}$/.test(String(emergencyContact).trim())) {
+            return res.status(400).json({ message: 'Emergency contact number must be exactly 10 digits' });
+        }
+
+        let parsedDob = undefined;
+        if (dob !== undefined) {
+            if (dob === null || String(dob).trim() === '') {
+                parsedDob = null;
+            } else {
+                const d = new Date(dob);
+                if (isNaN(d.getTime())) {
+                    return res.status(400).json({ message: 'Invalid Date of Birth format. Please use YYYY-MM-DD.' });
+                }
+                parsedDob = d;
+            }
+        }
+
+        const userUpdateData = {};
+        if (fullName !== undefined && String(fullName).trim()) {
+            userUpdateData.fullName = String(fullName).trim();
+        }
+        if (phone !== undefined) {
+            userUpdateData.phone = String(phone).trim() || null;
+        }
+
+        if (Object.keys(userUpdateData).length > 0) {
+            await prisma.user.update({
+                where: { id: req.user.id },
+                data: userUpdateData
+            });
+        }
+
+        const existingProfile = await prisma.patientProfile.findUnique({
+            where: { userId: req.user.id }
+        });
+
+        const profileData = {
+            ...(fullName !== undefined && String(fullName).trim() && { fullName: String(fullName).trim() }),
+            ...(address !== undefined && { address: String(address).trim() || null }),
+            ...(nicNumber !== undefined && { nicNumber: String(nicNumber).trim() || null }),
+            ...(emergencyContact !== undefined && { emergencyContact: String(emergencyContact).trim() || null }),
+            ...(parsedDob !== undefined && { dob: parsedDob })
+        };
+
+        let updatedProfile;
+        if (existingProfile) {
+            updatedProfile = await prisma.patientProfile.update({
+                where: { userId: req.user.id },
+                data: profileData,
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            email: true,
+                            fullName: true,
+                            phone: true,
+                            role: true,
+                            verificationStatus: true
+                        }
+                    }
+                }
+            });
+        } else {
+            updatedProfile = await prisma.patientProfile.create({
+                data: {
+                    userId: req.user.id,
+                    fullName: (fullName && String(fullName).trim()) || req.user.fullName || 'Patient',
+                    address: address ? String(address).trim() : null,
+                    nicNumber: nicNumber ? String(nicNumber).trim() : null,
+                    emergencyContact: emergencyContact ? String(emergencyContact).trim() : null,
+                    dob: parsedDob || null
+                },
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            email: true,
+                            fullName: true,
+                            phone: true,
+                            role: true,
+                            verificationStatus: true
+                        }
+                    }
+                }
+            });
+        }
+
+        const missingFields = getPatientMissingFields(updatedProfile);
+        const completionPercentage = getPatientCompletionPercentage(missingFields);
+
+        return res.status(200).json({
+            message: 'Account details updated successfully!',
+            getPatient: updatedProfile,
+            user: updatedProfile.user,
+            missingFields,
+            completionPercentage,
+            isProfileComplete: missingFields.length === 0
+        });
+    } catch (error) {
+        console.error('Update Patient Profile Error:', error);
+        return res.status(500).json({ message: 'Failed to update account details' });
     }
 };
 
@@ -326,6 +495,19 @@ exports.bookAppointment = async ( req, res) => {
 
         if(!Patient) return res.status(404).json({message: 'Patient not found'});
 
+        // Enforce 100% patient profile completion before booking any healthcare professional
+        const missingFields = getPatientMissingFields(Patient);
+        if (missingFields.length > 0) {
+            const completionPercentage = getPatientCompletionPercentage(missingFields);
+            const missingLabels = missingFields.map(f => PATIENT_FIELD_LABELS[f] || f).join(', ');
+            return res.status(400).json({
+                code: 'PROFILE_INCOMPLETE',
+                missingFields,
+                completionPercentage,
+                message: `Your profile is only ${completionPercentage}% complete. Please fill in your ${missingLabels} in Account Details before booking a healthcare professional.`
+            });
+        }
+
         const appointmentTime = new Date(scheduledDate);
         if (isNaN(appointmentTime.getTime())) {
             return res.status(400).json({ message: "Invalid date and time selected." });
@@ -422,6 +604,16 @@ exports.triggerSOS = async (req,res)=>{
                 }
             }
         }
+
+        // Also alert Admins about the active Emergency SOS
+        const sosPatientName = patient.user?.fullName || req.user.fullName || 'A patient';
+        await notificationService.sendNotificationToAdmins(
+            '🚨 Emergency SOS Triggered',
+            `${sosPatientName} triggered an Emergency ${sosType} SOS at (${Number(locationLat).toFixed(4)}, ${Number(locationLng).toFixed(4)}).`,
+            'EMERGENCY_SOS',
+            newSOS.id,
+            true
+        );
         
         return res.status(201).json({message: 'SOS triggered successfully', newSOS});
     } catch (error) {
@@ -469,8 +661,22 @@ exports.rescheduleAppointment = async (req, res) => {
             data:{
                 scheduledDate: new Date(newDate), 
                 status: "PENDING"
+            },
+            include: {
+                patient: { include: { user: true } },
+                professional: true
             }
         });
+
+        if (appointment.professional?.userId) {
+            await notificationService.sendNotification(
+                appointment.professional.userId,
+                "Appointment Rescheduled",
+                `${appointment.patient?.user?.fullName || 'A patient'} rescheduled their appointment to ${new Date(newDate).toLocaleString()}.`,
+                "APPOINTMENT",
+                appointment.id
+            );
+        }
 
         return res.status(200).json({message: 'Appointment rescheduled successfully', appointment});
     } catch (error) {
@@ -686,7 +892,11 @@ exports.cancelOrder = async (req, res) => {
 
         const updatedOrder = await prisma.order.update({
             where: { id: order.id },
-            data: { status: 'CANCELED' }
+            data: { status: 'CANCELED' },
+            include: {
+                pharmacist: { include: { user: true } },
+                patient: { include: { user: true } }
+            }
         });
 
         await prisma.orderMessage.create({
@@ -696,6 +906,16 @@ exports.cancelOrder = async (req, res) => {
                 text: 'Order Cancelled'
             }
         });
+
+        if (updatedOrder.pharmacist?.userId) {
+            await notificationService.sendNotification(
+                updatedOrder.pharmacist.userId,
+                "Order Cancelled by Patient",
+                `${updatedOrder.patient?.user?.fullName || 'A patient'} cancelled their pharmacy order.`,
+                "ORDER",
+                updatedOrder.id
+            );
+        }
 
         return res.status(200).json({ message: 'Order cancelled successfully', order: updatedOrder });
     } catch (error) {
@@ -791,10 +1011,20 @@ exports.submitReview = async (req, res) => {
         const allReviews = await prisma.review.findMany({ where: { professionalId } });
         const avgRating = allReviews.reduce((sum, r) => sum + r.rating, 0) / allReviews.length;
         
-        await prisma.professionalProfile.update({
+        const updatedProfessional = await prisma.professionalProfile.update({
             where: { id: professionalId },
             data: { rating: avgRating }
         });
+
+        if (updatedProfessional?.userId) {
+            await notificationService.sendNotification(
+                updatedProfessional.userId,
+                "New Patient Review ⭐",
+                `${req.user?.fullName || 'A patient'} rated you ${parseFloat(rating).toFixed(1)}/5${comment ? `: "${comment}"` : '.'}`,
+                "REVIEW",
+                professionalId
+            );
+        }
         
         return res.status(201).json({ message: 'Review submitted successfully', newRating: avgRating });
     } catch (error) {
@@ -1036,8 +1266,21 @@ exports.verifyAppointmentPayment = async (req, res) => {
         try {
             await notificationService.sendNotification(
                 appointment.professional.userId,
-                "Card Payment Received",
-                `Patient ${appointment.patient.user.fullName} completed the card payment of Rs. ${totalFee}. Your wallet has been credited Rs. ${professionalIncome}.`,
+                "Card Payment Received 💳",
+                `Patient ${appointment.patient.user.fullName} completed the card payment of Rs. ${totalFee.toFixed(2)}. Your wallet has been credited Rs. ${professionalIncome.toFixed(2)}.`,
+                "PAYMENT",
+                appointment.id
+            );
+            await notificationService.sendNotification(
+                appointment.patient.userId,
+                "Payment Confirmed ✅",
+                `Your card payment of Rs. ${totalFee.toFixed(2)} for ${appointment.professional.user.fullName} was successful.`,
+                "PAYMENT",
+                appointment.id
+            );
+            await notificationService.sendNotificationToAdmins(
+                "Appointment Payment Received 💳",
+                `${appointment.patient.user.fullName} paid Rs. ${totalFee.toFixed(2)} (Card) for ${appointment.professional.user.fullName}. Commission: Rs. ${commissionAmount.toFixed(2)}.`,
                 "PAYMENT",
                 appointment.id
             );

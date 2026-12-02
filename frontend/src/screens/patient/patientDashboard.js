@@ -50,6 +50,53 @@ const PatientDashboard = ({ navigation }) => {
   const [recents, setRecents] = useState([]);
   const [timeFilter, setTimeFilter] = useState('all');
   const [todayAppointments, setTodayAppointments] = useState(0);
+  const [missingProfileFields, setMissingProfileFields] = useState([]);
+  const [profileCompletionPercent, setProfileCompletionPercent] = useState(100);
+
+  const MISSING_FIELD_LABELS = {
+    phone: 'Phone',
+    address: 'Address',
+    nicNumber: 'NIC',
+    emergencyContact: 'Emergency Contact',
+    dob: 'Date of Birth',
+  };
+
+  const PROFESSIONAL_BOOKING_SCREENS = [
+    'DoctorSearch',
+    'NurseScreen',
+    'LabTechSearch',
+    'ParamedicSearch',
+    'CaregiverSearch',
+    'ElderHomeSearch',
+  ];
+
+  const requireCompleteProfileForBooking = (targetScreen, targetParams) => {
+    if (PROFESSIONAL_BOOKING_SCREENS.includes(targetScreen) && missingProfileFields.length > 0) {
+      const missingText = missingProfileFields.map(f => MISSING_FIELD_LABELS[f] || f).join(', ');
+      const msg = `Your profile is only ${profileCompletionPercent}% complete.\n\nMissing details: ${missingText}\n\nPlease complete 100% of your account details before booking a healthcare professional.`;
+      if (Platform.OS === 'web') {
+        const goFill = window.confirm(`${msg}\n\nClick OK to fill your account details now.`);
+        if (goFill) {
+          navigation.navigate('ProfileTab', { autoEdit: true });
+        }
+      } else {
+        Alert.alert(
+          `Profile Incomplete (${profileCompletionPercent}%)`,
+          msg,
+          [
+            { text: 'Later', style: 'cancel' },
+            {
+              text: 'Complete Profile',
+              onPress: () => navigation.navigate('ProfileTab', { autoEdit: true }),
+            },
+          ]
+        );
+      }
+      return false;
+    }
+    navigation.navigate(targetScreen, targetParams);
+    return true;
+  };
   
   const styles = getStyles(colors);
   const SERVICES = getServicesList(t);
@@ -130,6 +177,19 @@ const PatientDashboard = ({ navigation }) => {
       });
       setTodayAppointments(todayApts.length);
       checkAndScheduleNotification(todayApts.length);
+
+      // Check if patient account details (phone, address, NIC, etc.) still need to be filled
+      api.get('/patient/profile')
+        .then((profRes) => {
+          const missing = profRes.data?.missingFields || [];
+          setMissingProfileFields(missing);
+          const pct =
+            typeof profRes.data?.completionPercentage === 'number'
+              ? profRes.data.completionPercentage
+              : Math.round(((5 - missing.length) / 5) * 100);
+          setProfileCompletionPercent(pct);
+        })
+        .catch(() => {});
 
     } catch (err) {
       console.log('Failed to fetch dashboard');
@@ -213,7 +273,7 @@ const PatientDashboard = ({ navigation }) => {
 
   const handleServiceClick = (service) => {
     if (service.action !== 'ComingSoon') {
-      navigation.navigate(service.action, service.params);
+      requireCompleteProfileForBooking(service.action, service.params);
     } else {
       if (Platform.OS === 'web') {
         window.alert('Coming Soon\nThis service will be available in the next update.');
@@ -276,6 +336,40 @@ const PatientDashboard = ({ navigation }) => {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         
+        {/* Incomplete Profile Banner (e.g., after Google Sign-In) */}
+        {missingProfileFields.length > 0 && (
+          <TouchableOpacity
+            style={styles.profileIncompleteBanner}
+            onPress={() => navigation.navigate('ProfileTab', { autoEdit: true })}
+            activeOpacity={0.85}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={styles.profileIncompleteIcon}>
+                <Ionicons name="person-add" size={20} color="#d97706" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.profileIncompleteTitle}>
+                  Complete Your Profile ({profileCompletionPercent}%) to Book Services
+                </Text>
+                <Text style={styles.profileIncompleteSub}>
+                  Missing: {missingProfileFields.map(f => MISSING_FIELD_LABELS[f] || f).join(', ')}
+                </Text>
+              </View>
+              <View style={styles.profileIncompleteBtn}>
+                <Text style={styles.profileIncompleteBtnText}>Fill Now →</Text>
+              </View>
+            </View>
+            <View style={styles.bannerProgressTrack}>
+              <View
+                style={[
+                  styles.bannerProgressFill,
+                  { width: `${profileCompletionPercent}%` },
+                ]}
+              />
+            </View>
+          </TouchableOpacity>
+        )}
+
         {/* SOS Button */}
         <TouchableOpacity style={styles.sosButton} onPress={handleSOS} activeOpacity={0.8}>
           <Text style={styles.sosText}>{t('sos_emergency')}</Text>
@@ -292,12 +386,12 @@ const PatientDashboard = ({ navigation }) => {
           <View style={styles.heroActions}>
             <TouchableOpacity 
               style={[styles.primaryBtn, { backgroundColor: colors.roles.PATIENT.primary }]}
-              onPress={() => navigation.navigate('DoctorSearch')}
+              onPress={() => requireCompleteProfileForBooking('DoctorSearch')}
             >
               <Text style={styles.primaryBtnText}>{t('book_doctor_visit')}</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity style={styles.secondaryBtn} onPress={() => navigation.navigate('NurseScreen')}>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={() => requireCompleteProfileForBooking('NurseScreen')}>
               <Text style={styles.secondaryBtnText}>{t('home_nurse_btn')}</Text>
             </TouchableOpacity>
           </View>
@@ -718,6 +812,56 @@ const getStyles = (colors) => StyleSheet.create({
     fontSize: 9,
     fontWeight: '900',
     letterSpacing: 0.5,
+  },
+  profileIncompleteBanner: {
+    backgroundColor: '#f59e0b18',
+    borderWidth: 1.5,
+    borderColor: '#f59e0b60',
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 14,
+    gap: 10,
+  },
+  bannerProgressTrack: {
+    width: '100%',
+    height: 7,
+    backgroundColor: '#f59e0b25',
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  bannerProgressFill: {
+    height: '100%',
+    backgroundColor: '#d97706',
+    borderRadius: 4,
+  },
+  profileIncompleteIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#f59e0b25',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileIncompleteTitle: {
+    fontSize: 13,
+    fontWeight: 'bold',
+    color: '#d97706',
+  },
+  profileIncompleteSub: {
+    fontSize: 11,
+    color: colors.textLight,
+    marginTop: 2,
+  },
+  profileIncompleteBtn: {
+    backgroundColor: '#d97706',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
+  profileIncompleteBtnText: {
+    color: '#ffffff',
+    fontSize: 11,
+    fontWeight: 'bold',
   },
 });
 
