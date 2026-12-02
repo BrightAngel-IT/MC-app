@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "622412039901",
+    "project_id": "medical-care-6af19",
+    "storage_bucket": "medical-care-6af19.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:622412039901:android:8643ad93f7049a0b8c3d34",
+        "android_client_info": {
+          "package_name": "com.brightaangel.frontend"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAy01O4hAsP1FigNtDild2bMR-0K-zrUQs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
