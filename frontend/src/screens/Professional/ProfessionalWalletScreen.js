@@ -28,6 +28,8 @@ const ProfessionalWalletScreen = ({ navigation }) => {
   const [accountNumber, setAccountNumber] = useState('');
   const [accountHolderName, setAccountHolderName] = useState('');
   const [branchName, setBranchName] = useState('');
+  const [savedBankDetails, setSavedBankDetails] = useState(null);
+  const [isBankDetailsComplete, setIsBankDetailsComplete] = useState(false);
 
   // Detailed Transaction Modal State
   const [selectedTx, setSelectedTx] = useState(null);
@@ -41,6 +43,10 @@ const ProfessionalWalletScreen = ({ navigation }) => {
         setWalletBalance(res.data.walletBalance || 0);
         setIsBlocked(!!res.data.isWalletBlocked);
         setTransactions(res.data.transactions || []);
+        if (res.data.savedBankDetails) {
+          setSavedBankDetails(res.data.savedBankDetails);
+          setIsBankDetailsComplete(!!res.data.isBankDetailsComplete);
+        }
       }
     } catch (error) {
       console.log('Error fetching wallet:', error);
@@ -48,6 +54,16 @@ const ProfessionalWalletScreen = ({ navigation }) => {
       setLoading(false);
       setRefreshing(false);
     }
+  };
+
+  const openWithdrawModal = () => {
+    if (savedBankDetails) {
+      setBankName(savedBankDetails.bankName || '');
+      setAccountNumber(savedBankDetails.accountNumber || '');
+      setAccountHolderName(savedBankDetails.accountHolderName || '');
+      setBranchName(savedBankDetails.branchName || '');
+    }
+    setWithdrawModalVisible(true);
   };
 
   useFocusEffect(
@@ -378,7 +394,7 @@ const ProfessionalWalletScreen = ({ navigation }) => {
           {isPositive && walletBalance > 0 && (
             <TouchableOpacity 
               style={[styles.payNowBtn, { backgroundColor: '#ffffff' }]}
-              onPress={() => setWithdrawModalVisible(true)}
+              onPress={openWithdrawModal}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="cash-outline" size={18} color="#065f46" style={{ marginRight: 8 }} />
@@ -390,6 +406,46 @@ const ProfessionalWalletScreen = ({ navigation }) => {
             </TouchableOpacity>
           )}
         </View>
+
+        {/* Saved Payout Bank Account Summary Card */}
+        <TouchableOpacity
+          onPress={() => navigation.navigate('EditProfessionalProfile')}
+          activeOpacity={0.85}
+          style={{
+            marginTop: 14,
+            backgroundColor: isBankDetailsComplete ? colors.surface : '#f59e0b15',
+            borderWidth: 1,
+            borderColor: isBankDetailsComplete ? colors.border : '#f59e0b60',
+            borderRadius: 12,
+            padding: 14,
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Ionicons name="business-outline" size={18} color={isBankDetailsComplete ? colors.primary : '#d97706'} />
+              <Text style={{ fontSize: 14, fontWeight: 'bold', color: isBankDetailsComplete ? colors.text : '#d97706' }}>
+                {isBankDetailsComplete ? 'Saved Payout Bank Account' : 'Add Bank Account Details'}
+              </Text>
+            </View>
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: colors.primary }}>
+              {isBankDetailsComplete ? 'Edit →' : 'Setup →'}
+            </Text>
+          </View>
+          {isBankDetailsComplete ? (
+            <View style={{ gap: 2 }}>
+              <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>
+                {savedBankDetails.bankName} — {savedBankDetails.branchName}
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.textLight }}>
+                A/C: {savedBankDetails.accountNumber} • {savedBankDetails.accountHolderName}
+              </Text>
+            </View>
+          ) : (
+            <Text style={{ fontSize: 12, color: colors.textLight }}>
+              Add your bank details in Edit Profile so Card payment payouts auto-fill and Admin can transfer your earnings.
+            </Text>
+          )}
+        </TouchableOpacity>
 
         {/* Doctor Withdrawal Modal */}
         <Modal

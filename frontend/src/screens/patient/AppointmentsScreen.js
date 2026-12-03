@@ -654,17 +654,17 @@ const AppointmentsScreen = ({ route, navigation }) => {
           </View>
         ) : (
           <View style={styles.completedActions}>
-            {/* CARD Payment Button - Only shown if appointment is CARD payment and not yet PAID */}
+            {/* CARD Payment Button - Full-width primary button on top */}
             {item.status === 'COMPLETED' && fees.paymentMethod === 'CARD' && fees.paymentStatus !== 'PAID' && (
               <TouchableOpacity 
-                style={[styles.btn, styles.btnPayNow, payingAptId === item.id && { opacity: 0.8 }]} 
+                style={[styles.btn, styles.btnPayNow, styles.completedPrimaryBtn, payingAptId === item.id && { opacity: 0.8 }]} 
                 onPress={() => handleInitiateCardPayment(item)}
                 disabled={payingAptId === item.id || isProcessingPayment}
               >
                 {payingAptId === item.id ? (
-                  <ActivityIndicator size="small" color="#fff" style={{ marginRight: 6 }} />
+                  <ActivityIndicator size="small" color="#fff" style={{ marginRight: 8 }} />
                 ) : (
-                  <Ionicons name="card" size={16} color="#fff" style={{ marginRight: 6 }} />
+                  <Ionicons name="card" size={17} color="#fff" style={{ marginRight: 8 }} />
                 )}
                 <Text style={styles.btnPayNowText}>
                   {payingAptId === item.id ? 'Processing...' : `Pay with Card (Rs. ${Number(fees.totalFee).toLocaleString()})`}
@@ -673,19 +673,23 @@ const AppointmentsScreen = ({ route, navigation }) => {
             )}
 
             {item.prescriptions && item.prescriptions.length > 0 && (
-              <TouchableOpacity style={[styles.btn, styles.btnActionSecondary]} onPress={() => { setSelectedApt(item); setViewPrescriptionModalVisible(true); }}>
+              <TouchableOpacity style={[styles.btn, styles.btnActionSecondary, styles.completedPrimaryBtn]} onPress={() => { setSelectedApt(item); setViewPrescriptionModalVisible(true); }}>
                 <Ionicons name="document-text-outline" size={15} color="#fff" style={{ marginRight: 6 }} />
                 <Text style={styles.btnTextWhite}>View Issued Prescription</Text>
               </TouchableOpacity>
             )}
-            <TouchableOpacity style={[styles.btn, styles.btnActionOutline]} onPress={() => openChatModal(item)}>
-              <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.primary} style={{ marginRight: 6 }} />
-              <Text style={[styles.btnTextPrimary, { color: colors.primary }]}>View Chat History</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.btn, styles.btnDanger]} onPress={() => handleDeleteRecord(item.id)}>
-              <Ionicons name="trash-outline" size={15} color="#fff" style={{ marginRight: 6 }} />
-              <Text style={styles.btnDangerText}>Delete Record</Text>
-            </TouchableOpacity>
+
+            {/* Secondary Row Underneath: View Chat History & Delete Record side-by-side */}
+            <View style={styles.completedSecondaryRow}>
+              <TouchableOpacity style={[styles.btn, styles.btnActionOutline, { flex: 1 }]} onPress={() => openChatModal(item)}>
+                <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.primary} style={{ marginRight: 6 }} />
+                <Text style={[styles.btnTextPrimary, { color: colors.primary }]} numberOfLines={1}>View Chat History</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, styles.btnDanger, { flex: 1 }]} onPress={() => handleDeleteRecord(item.id)}>
+                <Ionicons name="trash-outline" size={15} color="#fff" style={{ marginRight: 6 }} />
+                <Text style={styles.btnDangerText} numberOfLines={1}>Delete Record</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         )}
       </View>
@@ -1020,12 +1024,20 @@ const getStyles = (colors) => StyleSheet.create({
     alignItems: 'center',
   },
   completedActions: {
-    flexDirection: 'row',
-    gap: 12,
+    flexDirection: 'column',
+    gap: 10,
     marginTop: 16,
-    flexWrap: 'wrap',
-    justifyContent: Platform.OS === 'web' ? 'flex-end' : 'stretch',
-    alignItems: 'center',
+    width: '100%',
+  },
+  completedPrimaryBtn: {
+    width: '100%',
+    flex: 0,
+    paddingVertical: 13,
+  },
+  completedSecondaryRow: {
+    flexDirection: 'row',
+    gap: 10,
+    width: '100%',
   },
   btn: { 
     flexDirection: 'row',

@@ -11,7 +11,7 @@ import CustomAlertModal from '../../components/CustomAlertModal';
 import NotifBell from '../../components/NotificationBell';
 import AppointmentMapModal from '../../components/AppointmentMapModal';
 
-const ProfessionalAppointments = ({ route }) => {
+const ProfessionalAppointments = ({ route, navigation }) => {
   const { user } = useContext(AuthContext);
   const { colors } = useTheme();
   
@@ -841,6 +841,41 @@ const ProfessionalAppointments = ({ route }) => {
                 </View>
               </View>
             </TouchableOpacity>
+
+            {/* Show clean PayHere company settlement notice when CARD payment is selected */}
+            {selectedPaymentMode === 'CARD' && (
+              <View style={{
+                marginTop: 12,
+                padding: 12,
+                borderRadius: 10,
+                backgroundColor: '#2563EB12',
+                borderWidth: 1,
+                borderColor: '#2563EB40',
+              }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <Ionicons name="shield-checkmark-outline" size={16} color="#2563EB" />
+                  <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#2563EB' }}>
+                    Online Card Payment via Medical Care
+                  </Text>
+                </View>
+                <Text style={{ fontSize: 11, color: colors.textLight, lineHeight: 16 }}>
+                  Patient pays securely via PayHere to the Company. Your 70% share is credited to your Wallet so you can request a bank transfer from Admin.
+                </Text>
+                {!doctorProfile?.bankAccountNumber && (
+                  <TouchableOpacity
+                    style={{ marginTop: 6 }}
+                    onPress={() => {
+                      setCompleteConfirmModalVisible(false);
+                      navigation?.navigate('EditProfessionalProfile');
+                    }}
+                  >
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#d97706' }}>
+                      ⚠️ Add your bank details in Profile so Admin can transfer payouts →
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
 
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 20 }}>
               <TouchableOpacity 

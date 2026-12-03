@@ -1,12 +1,12 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { TouchableOpacity, Text, View, StyleSheet, ActivityIndicator, Platform } from 'react-native';
+import { TouchableOpacity, Text, View, StyleSheet, ActivityIndicator, Platform, Image } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import * as Google from 'expo-auth-session/providers/google';
-import { Ionicons } from '@expo/vector-icons';
 import { AuthContext } from '../context/authContext';
 import { useTheme } from '../context/themeContext';
 import { GOOGLE_AUTH_CONFIG } from '../config/googleAuth';
-import { SIZES } from '../styles/theme';
+
+const GOOGLE_LOGO = require('../../assets/images/google-logo.png');
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -65,7 +65,7 @@ const GooglePatientAuthButton = ({ mode = 'signin', onError }) => {
   };
 
   const styles = getStyles(colors, isDarkMode);
-  const label = mode === 'signup' ? 'Sign up with Google' : 'Continue with Google';
+  const label = mode === 'signup' ? 'Sign Up With Google' : 'Continue With Google';
 
   return (
     <View style={styles.wrapper}>
@@ -79,9 +79,7 @@ const GooglePatientAuthButton = ({ mode = 'signin', onError }) => {
           <ActivityIndicator color={colors.primary} size="small" />
         ) : (
           <View style={styles.row}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="logo-google" size={18} color="#DB4437" />
-            </View>
+            <Image source={GOOGLE_LOGO} style={styles.googleLogo} resizeMode="contain" />
             <View style={styles.textGroup}>
               <Text style={styles.buttonText}>{label}</Text>
               <Text style={styles.patientTag}>For Patients Only</Text>
@@ -97,20 +95,23 @@ const getStyles = (colors, isDarkMode) =>
   StyleSheet.create({
     wrapper: {
       width: '100%',
+      alignItems: 'center',
     },
     button: {
+      width: '100%',
+      maxWidth: 290,
       backgroundColor: isDarkMode ? colors.surfaceLight : '#ffffff',
       borderWidth: 1.5,
       borderColor: colors.border,
-      borderRadius: SIZES.radius,
-      paddingVertical: 12,
-      paddingHorizontal: 16,
+      borderRadius: 28,
+      paddingVertical: 11,
+      paddingHorizontal: 22,
       alignItems: 'center',
       justifyContent: 'center',
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: isDarkMode ? 0.2 : 0.08,
-      shadowRadius: 4,
+      shadowRadius: 5,
       elevation: 2,
     },
     buttonDisabled: {
@@ -122,13 +123,9 @@ const getStyles = (colors, isDarkMode) =>
       justifyContent: 'center',
       gap: 12,
     },
-    iconCircle: {
-      width: 30,
-      height: 30,
-      borderRadius: 15,
-      backgroundColor: '#fef2f2',
-      alignItems: 'center',
-      justifyContent: 'center',
+    googleLogo: {
+      width: 24,
+      height: 24,
     },
     textGroup: {
       alignItems: 'flex-start',

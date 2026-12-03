@@ -47,7 +47,7 @@ import ProfessionalPackagesScreen from '../screens/Professional/ProfessionalPack
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// Common responsive tab bar style helper
+// Common responsive tab bar options helper (guarantees visible labels on Mobile Web, Desktop Web, Android & iOS)
 const getCommonTabBarStyle = (colors) => ({
   backgroundColor: colors.surface,
   borderTopColor: colors.border,
@@ -57,41 +57,67 @@ const getCommonTabBarStyle = (colors) => ({
   shadowOffset: { width: 0, height: -2 },
   shadowOpacity: 0.08,
   shadowRadius: 6,
-  height: 68,
-  paddingBottom: 10,
-  paddingTop: 8,
+  height: Platform.OS === 'web' ? 64 : 66,
+  paddingBottom: Platform.OS === 'web' ? 6 : 8,
+  paddingTop: 4,
 });
+
+const getCommonTabScreenOptions = (colors) => ({
+  headerShown: false,
+  tabBarShowLabel: true,
+  tabBarLabelPosition: 'below-icon',
+  tabBarStyle: getCommonTabBarStyle(colors),
+  tabBarActiveTintColor: colors.primary,
+  tabBarInactiveTintColor: colors.textMuted,
+  tabBarItemStyle: {
+    paddingVertical: 0,
+    height: 54,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tabBarIconStyle: {
+    height: 24,
+    marginBottom: 0,
+  },
+  tabBarLabelStyle: {
+    fontSize: 10,
+    fontWeight: '600',
+    lineHeight: 13,
+    marginTop: 2,
+    marginBottom: 0,
+  },
+});
+
+const renderTabLabel = (text) => ({ color }) => (
+  <Text
+    numberOfLines={1}
+    ellipsizeMode="tail"
+    style={{
+      color,
+      fontSize: 10,
+      fontWeight: '600',
+      lineHeight: 13,
+      marginTop: 2,
+      textAlign: 'center',
+    }}
+  >
+    {text}
+  </Text>
+);
 
 // Patient Bottom Tabs
 const PatientTabs = () => {
   const { colors } = useTheme();
   const { t } = useLanguage();
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: getCommonTabBarStyle(colors),
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarItemStyle: {
-          paddingVertical: 4,
-          justifyContent: 'center',
-          alignItems: 'center',
-        },
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600',
-          marginTop: 2,
-        },
-      }}
-    >
+    <Tab.Navigator screenOptions={getCommonTabScreenOptions(colors)}>
       <Tab.Screen 
         name="HomeTab" 
         component={PatientDashboard} 
         options={{
-          tabBarLabel: t('nav_home'),
-          tabBarIcon: ({ color, size }) => (
-            <FontAwesome5 name="home" color={color} size={size} />
+          tabBarLabel: renderTabLabel(t('nav_home')),
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="home" color={color} size={19} />
           )
         }} 
       />
@@ -99,9 +125,9 @@ const PatientTabs = () => {
         name="AppointmentsTab" 
         component={AppointmentsScreen} 
         options={{
-          tabBarLabel: t('nav_appointments'),
-          tabBarIcon: ({ color, size }) => (
-            <FontAwesome5 name="calendar-alt" color={color} size={size} />
+          tabBarLabel: renderTabLabel(t('nav_appointments')),
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="calendar-alt" color={color} size={19} />
           )
         }} 
       />
@@ -109,9 +135,9 @@ const PatientTabs = () => {
         name="PrescriptionsTab" 
         component={PharmacyScreen} 
         options={{
-          tabBarLabel: t('nav_prescriptions'),
-          tabBarIcon: ({ color, size }) => (
-            <FontAwesome5 name="file-medical" color={color} size={size} />
+          tabBarLabel: renderTabLabel(t('nav_prescriptions')),
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="file-medical" color={color} size={19} />
           )
         }} 
       />
@@ -119,9 +145,9 @@ const PatientTabs = () => {
         name="FinanceTab" 
         component={PatientFinanceScreen} 
         options={{
-          tabBarLabel: t('nav_billing'),
-          tabBarIcon: ({ color, size }) => (
-            <FontAwesome5 name="file-invoice-dollar" color={color} size={size} />
+          tabBarLabel: renderTabLabel(t('nav_billing')),
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="file-invoice-dollar" color={color} size={19} />
           )
         }} 
       />
@@ -129,9 +155,9 @@ const PatientTabs = () => {
         name="ReportsTab" 
         component={ReportsScreen} 
         options={{
-          tabBarLabel: t('nav_reports'),
-          tabBarIcon: ({ color, size }) => (
-            <FontAwesome5 name="chart-bar" color={color} size={size} />
+          tabBarLabel: renderTabLabel(t('nav_reports')),
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="chart-bar" color={color} size={19} />
           )
         }} 
       />
@@ -139,9 +165,9 @@ const PatientTabs = () => {
         name="ProfileTab" 
         component={ProfileScreen} 
         options={{
-          tabBarLabel: t('nav_profile'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" color={color} size={size} />
+          tabBarLabel: renderTabLabel(t('nav_profile')),
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="person" color={color} size={20} />
           )
         }} 
       />
@@ -156,31 +182,14 @@ const ProfessionalTabs = () => {
   const { t } = useLanguage();
 
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: getCommonTabBarStyle(colors),
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarItemStyle: {
-          paddingVertical: 4,
-          justifyContent: 'center',
-          alignItems: 'center',
-        },
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600',
-          marginTop: 2,
-        },
-      }}
-    >
+    <Tab.Navigator screenOptions={getCommonTabScreenOptions(colors)}>
       <Tab.Screen 
         name="ProfessionalHome" 
         component={ProfessionalDashboard} 
         options={{
-          tabBarLabel: t('nav_home'),
-          tabBarIcon: ({ color, size }) => (
-            <FontAwesome5 name="home" color={color} size={size} />
+          tabBarLabel: renderTabLabel(t('nav_home')),
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="home" color={color} size={20} />
           )
         }} 
       />
@@ -189,9 +198,9 @@ const ProfessionalTabs = () => {
           name="SOSRequests" 
           component={ParamedicSOS} 
           options={{
-            tabBarLabel: 'SOS Alerts',
-            tabBarIcon: ({ color, size }) => (
-              <FontAwesome5 name="ambulance" color={color} size={size} />
+            tabBarLabel: renderTabLabel('SOS Alerts'),
+            tabBarIcon: ({ color }) => (
+              <FontAwesome5 name="ambulance" color={color} size={20} />
             )
           }} 
         />
@@ -200,9 +209,9 @@ const ProfessionalTabs = () => {
           name="AppointmentsTab" 
           component={ProfessionalAppointments} 
           options={{
-            tabBarLabel: t('nav_appointments'),
-            tabBarIcon: ({ color, size }) => (
-              <FontAwesome5 name="calendar-check" color={color} size={size} />
+            tabBarLabel: renderTabLabel(t('nav_appointments')),
+            tabBarIcon: ({ color }) => (
+              <FontAwesome5 name="calendar-check" color={color} size={20} />
             )
           }} 
         />
@@ -211,9 +220,9 @@ const ProfessionalTabs = () => {
         name="ReportsTab" 
         component={ReportsScreen} 
         options={{
-          tabBarLabel: t('nav_reports'),
-          tabBarIcon: ({ color, size }) => (
-            <FontAwesome5 name="chart-bar" color={color} size={size} />
+          tabBarLabel: renderTabLabel(t('nav_reports')),
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="chart-bar" color={color} size={20} />
           )
         }} 
       />
@@ -221,9 +230,9 @@ const ProfessionalTabs = () => {
         name="ProfileTab" 
         component={ProfileScreen} 
         options={{
-          tabBarLabel: t('nav_profile'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" color={color} size={size} />
+          tabBarLabel: renderTabLabel(t('nav_profile')),
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="person" color={color} size={21} />
           )
         }} 
       />
@@ -236,43 +245,26 @@ const VendorTabs = () => {
   const { colors } = useTheme();
   const { t } = useLanguage();
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: getCommonTabBarStyle(colors),
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarItemStyle: {
-          paddingVertical: 4,
-          justifyContent: 'center',
-          alignItems: 'center',
-        },
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600',
-          marginTop: 2,
-        },
-      }}
-    >
+    <Tab.Navigator screenOptions={getCommonTabScreenOptions(colors)}>
       <Tab.Screen 
         name="VendorHome" component={VendorDashboard} 
-        options={{ tabBarLabel: t('nav_home'), tabBarIcon: ({ color, size }) => (<FontAwesome5 name="store" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_home')), tabBarIcon: ({ color }) => (<FontAwesome5 name="store" color={color} size={19} />) }} 
       />
       <Tab.Screen 
         name="VendorOrders" component={VendorOrdersScreen} 
-        options={{ tabBarLabel: t('nav_orders'), tabBarIcon: ({ color, size }) => (<FontAwesome5 name="clipboard-list" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_orders')), tabBarIcon: ({ color }) => (<FontAwesome5 name="clipboard-list" color={color} size={19} />) }} 
       />
       <Tab.Screen 
         name="VendorProducts" component={VendorProductsScreen} 
-        options={{ tabBarLabel: t('nav_products'), tabBarIcon: ({ color, size }) => (<FontAwesome5 name="box-open" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_products')), tabBarIcon: ({ color }) => (<FontAwesome5 name="box-open" color={color} size={19} />) }} 
       />
       <Tab.Screen 
         name="ReportsTab" component={ReportsScreen} 
-        options={{ tabBarLabel: t('nav_reports'), tabBarIcon: ({ color, size }) => (<FontAwesome5 name="chart-bar" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_reports')), tabBarIcon: ({ color }) => (<FontAwesome5 name="chart-bar" color={color} size={19} />) }} 
       />
       <Tab.Screen 
         name="ProfileTab" component={ProfileScreen} 
-        options={{ tabBarLabel: t('nav_profile'), tabBarIcon: ({ color, size }) => (<Ionicons name="person" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_profile')), tabBarIcon: ({ color }) => (<Ionicons name="person" color={color} size={20} />) }} 
       />
     </Tab.Navigator>
   );
@@ -283,35 +275,18 @@ const AdminTabs = () => {
   const { colors } = useTheme();
   const { t } = useLanguage();
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: getCommonTabBarStyle(colors),
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarItemStyle: {
-          paddingVertical: 4,
-          justifyContent: 'center',
-          alignItems: 'center',
-        },
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600',
-          marginTop: 2,
-        },
-      }}
-    >
+    <Tab.Navigator screenOptions={getCommonTabScreenOptions(colors)}>
       <Tab.Screen 
         name="AdminHome" component={AdminDashboard} 
-        options={{ tabBarLabel: t('nav_dashboard'), tabBarIcon: ({ color, size }) => (<FontAwesome5 name="tachometer-alt" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_dashboard')), tabBarIcon: ({ color }) => (<FontAwesome5 name="tachometer-alt" color={color} size={20} />) }} 
       />
       <Tab.Screen 
         name="AdminReports" component={AdminReportsScreen} 
-        options={{ tabBarLabel: t('nav_reports'), tabBarIcon: ({ color, size }) => (<FontAwesome5 name="chart-pie" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_reports')), tabBarIcon: ({ color }) => (<FontAwesome5 name="chart-pie" color={color} size={20} />) }} 
       />
       <Tab.Screen 
         name="ProfileTab" component={AdminProfileScreen} 
-        options={{ tabBarLabel: t('nav_profile'), tabBarIcon: ({ color, size }) => (<Ionicons name="person" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_profile')), tabBarIcon: ({ color }) => (<Ionicons name="person" color={color} size={21} />) }} 
       />
     </Tab.Navigator>
   );
@@ -322,35 +297,18 @@ const ElderHomeTabs = () => {
   const { colors } = useTheme();
   const { t } = useLanguage();
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: getCommonTabBarStyle(colors),
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarItemStyle: {
-          paddingVertical: 4,
-          justifyContent: 'center',
-          alignItems: 'center',
-        },
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600',
-          marginTop: 2,
-        },
-      }}
-    >
+    <Tab.Navigator screenOptions={getCommonTabScreenOptions(colors)}>
       <Tab.Screen 
         name="ElderHomeHome" component={ElderHomeDashboard} 
-        options={{ tabBarLabel: t('nav_dashboard'), tabBarIcon: ({ color, size }) => (<FontAwesome5 name="home" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_dashboard')), tabBarIcon: ({ color }) => (<FontAwesome5 name="home" color={color} size={20} />) }} 
       />
       <Tab.Screen 
         name="ReportsTab" component={ReportsScreen} 
-        options={{ tabBarLabel: t('nav_reports'), tabBarIcon: ({ color, size }) => (<FontAwesome5 name="chart-bar" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_reports')), tabBarIcon: ({ color }) => (<FontAwesome5 name="chart-bar" color={color} size={20} />) }} 
       />
       <Tab.Screen 
         name="ProfileTab" component={ProfileScreen} 
-        options={{ tabBarLabel: t('nav_profile'), tabBarIcon: ({ color, size }) => (<Ionicons name="person" color={color} size={size} />) }} 
+        options={{ tabBarLabel: renderTabLabel(t('nav_profile')), tabBarIcon: ({ color }) => (<Ionicons name="person" color={color} size={21} />) }} 
       />
     </Tab.Navigator>
   );

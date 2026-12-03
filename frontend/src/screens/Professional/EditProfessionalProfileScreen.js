@@ -29,6 +29,27 @@ const EditProfessionalProfileScreen = ({ navigation }) => {
   const [visitEndHour, setVisitEndHour] = useState('08:00 PM');
   const [visitDays, setVisitDays] = useState('Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday');
 
+  // Bank Account Details (Required 100% before setting working location)
+  const [bankName, setBankName] = useState('');
+  const [bankAccountNumber, setBankAccountNumber] = useState('');
+  const [bankAccountHolderName, setBankAccountHolderName] = useState('');
+  const [bankBranchName, setBankBranchName] = useState('');
+
+  const bankFieldStatus = {
+    bankName: bankName.trim().length >= 2,
+    bankAccountNumber: bankAccountNumber.trim().length >= 5,
+    bankAccountHolderName: bankAccountHolderName.trim().length >= 2,
+    bankBranchName: bankBranchName.trim().length >= 2,
+  };
+  const bankCompletedCount = Object.values(bankFieldStatus).filter(Boolean).length;
+  const bankCompletionPercent = Math.round((bankCompletedCount / 4) * 100);
+  const bankProgressColor =
+    bankCompletionPercent === 100
+      ? '#10b981'
+      : bankCompletionPercent >= 50
+      ? '#f59e0b'
+      : '#ef4444';
+
   // Password change states
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -102,6 +123,10 @@ const EditProfessionalProfileScreen = ({ navigation }) => {
         setVisitStartHour(res.data.visitStartHour || '08:00 AM');
         setVisitEndHour(res.data.visitEndHour || '08:00 PM');
         setVisitDays(res.data.visitDays || 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday');
+        setBankName(res.data.bankName || '');
+        setBankAccountNumber(res.data.bankAccountNumber || '');
+        setBankAccountHolderName(res.data.bankAccountHolderName || '');
+        setBankBranchName(res.data.bankBranchName || '');
       }
     } catch (err) {
       console.log('Error fetching profile:', err);
@@ -111,6 +136,16 @@ const EditProfessionalProfileScreen = ({ navigation }) => {
   };
 
   const handleGetLocation = async () => {
+    if (bankCompletionPercent < 100) {
+      setAlertConfig({
+        visible: true,
+        type: 'error',
+        title: `Bank Details Required (${bankCompletionPercent}%)`,
+        message: 'Please complete 100% of your Bank Account Details (Bank Name, Account Number, Account Holder Name, and Branch Name) before setting your service GPS location.',
+        onConfirm: null
+      });
+      return;
+    }
     setFetchingLocation(true);
     try {
       let { status } = await Location.requestForegroundPermissionsAsync();
@@ -175,7 +210,11 @@ const EditProfessionalProfileScreen = ({ navigation }) => {
         locationLng,
         visitStartHour,
         visitEndHour,
-        visitDays
+        visitDays,
+        bankName: bankName.trim(),
+        bankAccountNumber: bankAccountNumber.trim(),
+        bankAccountHolderName: bankAccountHolderName.trim(),
+        bankBranchName: bankBranchName.trim()
       };
 
       if (newImageBase64) {
@@ -449,12 +488,110 @@ const EditProfessionalProfileScreen = ({ navigation }) => {
           </View>
         </View>
 
+        {/* Bank Account Details Section (Required 100% before Location Setup) */}
+        <View style={[styles.inputContainer, { backgroundColor: colors.background, padding: 14, borderRadius: 12, borderWidth: 1.5, borderColor: bankProgressColor + '60' }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+              <Ionicons name="business-outline" size={18} color={bankProgressColor} />
+              <Text style={[styles.label, { color: colors.text, marginBottom: 0, fontWeight: 'bold' }]}>
+                Bank Account Details 🏦
+              </Text>
+            </View>
+            <View style={{ backgroundColor: bankProgressColor + '20', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12 }}>
+              <Text style={{ fontSize: 12, fontWeight: 'bold', color: bankProgressColor }}>
+                {bankCompletionPercent === 100 ? '100% Complete ✓' : `${bankCompletionPercent}% (${bankCompletedCount}/4)`}
+              </Text>
+            </View>
+          </View>
+
+          <Text style={{ fontSize: 12, color: colors.textLight, marginBottom: 8, lineHeight: 17 }}>
+            {bankCompletionPercent === 100
+              ? 'Your payout bank account is ready! Card payment earnings will be transferred here upon payout.'
+              : 'Complete 100% of your bank details to unlock Working Location setup & receive Card payment payouts.'}
+          </Text>
+
+          {/* Live 0% - 100% Progress Bar */}
+          <View style={{ width: '100%', height: 9, backgroundColor: colors.surface, borderRadius: 5, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, marginBottom: 14 }}>
+            <View style={{ width: `${bankCompletionPercent}%`, height: '100%', backgroundColor: bankProgressColor, borderRadius: 5 }} />
+          </View>
+
+          <View style={{ marginBottom: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+              <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>Bank Name *</Text>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: bankFieldStatus.bankName ? '#10b981' : '#d97706' }}>
+                {bankFieldStatus.bankName ? '✓ Valid (+25%)' : 'Required'}
+              </Text>
+            </View>
+            <TextInput
+              style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: bankFieldStatus.bankName ? '#10b98170' : '#f59e0b80' }]}
+              value={bankName}
+              onChangeText={setBankName}
+              placeholder="e.g. Commercial Bank / BOC / Sampath Bank"
+              placeholderTextColor={colors.textMuted}
+            />
+          </View>
+
+          <View style={{ marginBottom: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+              <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>Account Number *</Text>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: bankFieldStatus.bankAccountNumber ? '#10b981' : '#d97706' }}>
+                {bankFieldStatus.bankAccountNumber ? '✓ Valid (+25%)' : 'Required'}
+              </Text>
+            </View>
+            <TextInput
+              style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: bankFieldStatus.bankAccountNumber ? '#10b98170' : '#f59e0b80' }]}
+              value={bankAccountNumber}
+              onChangeText={(val) => setBankAccountNumber(val.replace(/[^0-9-]/g, ''))}
+              keyboardType="number-pad"
+              placeholder="e.g. 8001234567"
+              placeholderTextColor={colors.textMuted}
+            />
+          </View>
+
+          <View style={{ marginBottom: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+              <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>Account Holder Name *</Text>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: bankFieldStatus.bankAccountHolderName ? '#10b981' : '#d97706' }}>
+                {bankFieldStatus.bankAccountHolderName ? '✓ Valid (+25%)' : 'Required'}
+              </Text>
+            </View>
+            <TextInput
+              style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: bankFieldStatus.bankAccountHolderName ? '#10b98170' : '#f59e0b80' }]}
+              value={bankAccountHolderName}
+              onChangeText={setBankAccountHolderName}
+              placeholder="Full name as printed on bank book"
+              placeholderTextColor={colors.textMuted}
+            />
+          </View>
+
+          <View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+              <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>Branch Name *</Text>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: bankFieldStatus.bankBranchName ? '#10b981' : '#d97706' }}>
+                {bankFieldStatus.bankBranchName ? '✓ Valid (+25%)' : 'Required'}
+              </Text>
+            </View>
+            <TextInput
+              style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: bankFieldStatus.bankBranchName ? '#10b98170' : '#f59e0b80' }]}
+              value={bankBranchName}
+              onChangeText={setBankBranchName}
+              placeholder="e.g. Colombo Main / Kandy Branch"
+              placeholderTextColor={colors.textMuted}
+            />
+          </View>
+        </View>
+
         {/* Location Pin */}
         <View style={styles.inputContainer}>
           <Text style={[styles.label, { color: colors.text }]}>Service Center Location GPS 📍</Text>
+          {bankCompletionPercent < 100 && (
+            <Text style={{ fontSize: 12, color: '#d97706', marginBottom: 6, fontWeight: '600' }}>
+              🔒 Complete 100% of Bank Account Details above first to unlock GPS Location setup.
+            </Text>
+          )}
           <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
             <TouchableOpacity 
-              style={[styles.locationBtn, { backgroundColor: colors.primary }]}
+              style={[styles.locationBtn, { backgroundColor: bankCompletionPercent < 100 ? '#94a3b8' : colors.primary }]}
               onPress={handleGetLocation}
               disabled={fetchingLocation}
             >
@@ -462,9 +599,9 @@ const EditProfessionalProfileScreen = ({ navigation }) => {
                 <ActivityIndicator color="#fff" size="small" />
               ) : (
                 <>
-                  <Ionicons name="location" size={18} color="#fff" />
+                  <Ionicons name={bankCompletionPercent < 100 ? "lock-closed" : "location"} size={18} color="#fff" />
                   <Text style={styles.locationBtnText}>
-                    {locationLat && locationLng ? 'Update Current Location' : 'Get Current GPS'}
+                    {bankCompletionPercent < 100 ? 'Complete Bank Details First' : (locationLat && locationLng ? 'Update Current Location' : 'Get Current GPS')}
                   </Text>
                 </>
               )}

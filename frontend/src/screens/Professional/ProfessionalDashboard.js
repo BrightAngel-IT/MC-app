@@ -49,6 +49,37 @@ const ProfessionalDashboard = ({ navigation }) => {
   const [walletBalance, setWalletBalance] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchingLocation, setIsSearchingLocation] = useState(false);
+  const [missingBankFields, setMissingBankFields] = useState([]);
+  const [bankCompletionPercent, setBankCompletionPercent] = useState(100);
+
+  const BANK_FIELD_LABELS = {
+    bankName: 'Bank Name',
+    bankAccountNumber: 'Account Number',
+    bankAccountHolderName: 'Account Holder Name',
+    bankBranchName: 'Branch Name',
+  };
+
+  const handleOpenLocationSetup = () => {
+    if (missingBankFields.length > 0) {
+      const missingText = missingBankFields.map(f => BANK_FIELD_LABELS[f] || f).join(', ');
+      const msg = `Your Bank Account Details are only ${bankCompletionPercent}% complete.\n\nMissing: ${missingText}\n\nPlease complete 100% of your Bank Account Details in Edit Profile before setting up your working location.`;
+      if (Platform.OS === 'web') {
+        const goEdit = window.confirm(`${msg}\n\nClick OK to add your Bank Account Details now.`);
+        if (goEdit) navigation.navigate('EditProfessionalProfile');
+      } else {
+        Alert.alert(
+          `Bank Details Required (${bankCompletionPercent}%)`,
+          msg,
+          [
+            { text: 'Later', style: 'cancel' },
+            { text: 'Add Bank Details', onPress: () => navigation.navigate('EditProfessionalProfile') },
+          ]
+        );
+      }
+      return;
+    }
+    setMapModalVisible(true);
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -119,7 +150,12 @@ const ProfessionalDashboard = ({ navigation }) => {
       Alert.alert('Success', 'Working Area updated successfully!');
     } catch (err) {
       console.log('Update error', err);
-      Alert.alert('Error', 'Failed to update location');
+      const errMsg = err.response?.data?.message || 'Failed to update location';
+      if (Platform.OS === 'web') {
+        window.alert(errMsg);
+      } else {
+        Alert.alert('Location Blocked', errMsg);
+      }
     } finally {
       setIsUpdatingLocation(false);
     }
@@ -143,6 +179,14 @@ const ProfessionalDashboard = ({ navigation }) => {
           setWalletBalance(Number(prof.walletBalance));
         }
       }
+
+      const missingBank = response.data.missingBankFields || [];
+      setMissingBankFields(missingBank);
+      const bankPct =
+        typeof response.data.bankCompletionPercentage === 'number'
+          ? response.data.bankCompletionPercentage
+          : Math.round(((4 - missingBank.length) / 4) * 100);
+      setBankCompletionPercent(bankPct);
       
       const allApts = response.data.appointments || [];
       const today = new Date();
@@ -241,8 +285,8 @@ const ProfessionalDashboard = ({ navigation }) => {
           <TouchableOpacity onPress={() => navigation.navigate('ProfessionalWallet')} style={styles.headerIconBtn}>
             <Ionicons name="wallet-outline" size={22} color={colors.primary} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => setMapModalVisible(true)} style={styles.headerIconBtn}>
-            <Ionicons name='map-outline' size={22} color={colors.primary} />
+          <TouchableOpacity onPress={handleOpenLocationSetup} style={styles.headerIconBtn}>
+            <Ionicons name='map-outline' size={22} color={missingBankFields.length > 0 ? '#d97706' : colors.primary} />
           </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.navigate('Calendar')} style={styles.headerIconBtn}>
             <Ionicons name="calendar-outline" size={22} color={colors.primary} />
@@ -250,6 +294,44 @@ const ProfessionalDashboard = ({ navigation }) => {
           <NotificationBell />
         </View>
       </View>
+
+      {/* Bank Account Details Required Banner (Must reach 100% before setting working location) */}
+      {missingBankFields.length > 0 && (
+        <TouchableOpacity
+          onPress={() => navigation.navigate('EditProfessionalProfile')}
+          activeOpacity={0.85}
+          style={{
+            marginHorizontal: SIZES.padding,
+            marginTop: 12,
+            backgroundColor: '#f59e0b18',
+            borderWidth: 1.5,
+            borderColor: '#f59e0b60',
+            borderRadius: 14,
+            padding: 12,
+            gap: 8,
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#f59e0b25', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="business" size={20} color="#d97706" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#d97706' }}>
+                Add Bank Details ({bankCompletionPercent}%) to Unlock Location Setup
+              </Text>
+              <Text style={{ fontSize: 11, color: colors.textLight, marginTop: 2 }}>
+                Missing: {missingBankFields.map(f => BANK_FIELD_LABELS[f] || f).join(', ')}
+              </Text>
+            </View>
+            <View style={{ backgroundColor: '#d97706', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 }}>
+              <Text style={{ color: '#fff', fontSize: 11, fontWeight: 'bold' }}>Add Now →</Text>
+            </View>
+          </View>
+          <View style={{ width: '100%', height: 7, backgroundColor: '#f59e0b25', borderRadius: 4, overflow: 'hidden' }}>
+            <View style={{ width: `${bankCompletionPercent}%`, height: '100%', backgroundColor: '#d97706', borderRadius: 4 }} />
+          </View>
+        </TouchableOpacity>
+      )}
 
       {/* Quick Wallet Summary Card with Live Balance */}
       <TouchableOpacity 

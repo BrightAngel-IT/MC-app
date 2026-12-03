@@ -403,11 +403,42 @@ const AdminFinanceScreen = ({ navigation }) => {
                           alignItems: 'center',
                           gap: 4
                         }}
-                        onPress={() => openDoctorStatement(prof.id, prof.doctorName)}
+                        onPress={() => openDoctorStatement(prof.id, prof.doctorName || prof.name)}
                       >
                         <Ionicons name="document-text-outline" size={14} color="#fff" />
                         <Text style={{ color: '#fff', fontSize: 12, fontWeight: 'bold' }}>Statement</Text>
                       </TouchableOpacity>
+                    </View>
+
+                    {/* Admin-Only Saved Bank Account Details for Transfers */}
+                    <View style={{
+                      marginTop: 10,
+                      padding: 10,
+                      borderRadius: 8,
+                      backgroundColor: prof.bankAccountNumber ? colors.surfaceLight : '#f59e0b12',
+                      borderWidth: 1,
+                      borderColor: prof.bankAccountNumber ? colors.border : '#f59e0b50',
+                    }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                        <Ionicons name="business-outline" size={14} color={prof.bankAccountNumber ? colors.primary : '#d97706'} />
+                        <Text style={{ fontSize: 11, fontWeight: 'bold', color: prof.bankAccountNumber ? colors.text : '#d97706' }}>
+                          {prof.bankAccountNumber ? 'REGISTERED PAYOUT BANK ACCOUNT' : 'BANK ACCOUNT NOT SET YET'}
+                        </Text>
+                      </View>
+                      {prof.bankAccountNumber ? (
+                        <View style={{ gap: 2 }}>
+                          <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>
+                            {prof.bankName} {prof.bankBranchName ? `(${prof.bankBranchName})` : ''}
+                          </Text>
+                          <Text style={{ fontSize: 12, color: colors.textLight }}>
+                            A/C: {prof.bankAccountNumber} • Holder: {prof.bankAccountHolderName}
+                          </Text>
+                        </View>
+                      ) : (
+                        <Text style={{ fontSize: 11, color: colors.textLight }}>
+                          Professional has not added bank details yet.
+                        </Text>
+                      )}
                     </View>
                   </View>
                 );
