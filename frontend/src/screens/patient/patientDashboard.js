@@ -285,24 +285,48 @@ const PatientDashboard = ({ navigation }) => {
 
   const renderRecentAppointment = (apt) => {
     let activityText = 'Appointment Booked';
-    if(apt.status === 'COMPLETED') activityText = 'Appointment Completed';
-    if(apt.status === 'CANCELED') activityText = 'Appointment Canceled';
-    if(apt.status === 'IN_PROGRESS') activityText = 'Appointment In Progress';
-    if(apt.status === 'CONFIRMED') activityText = 'Appointment Confirmed';
+    let badgeText = apt.status || 'PENDING';
+    if (apt.status === 'COMPLETED') {
+      activityText = 'Appointment Completed';
+      badgeText = 'COMPLETED';
+    } else if (apt.status === 'CANCELED_BY_DOCTOR') {
+      activityText = 'Canceled by Doctor';
+      badgeText = 'CANCELED';
+    } else if (apt.status === 'CANCELED_BY_PATIENT') {
+      activityText = 'Canceled by You';
+      badgeText = 'CANCELED';
+    } else if (apt.status === 'CANCELED') {
+      activityText = 'Appointment Canceled';
+      badgeText = 'CANCELED';
+    } else if (apt.status === 'IN_PROGRESS') {
+      activityText = 'In Progress';
+      badgeText = 'ACTIVE';
+    } else if (apt.status === 'CONFIRMED') {
+      activityText = 'Appointment Confirmed';
+      badgeText = 'CONFIRMED';
+    } else if (apt.status === 'PENDING') {
+      badgeText = 'PENDING';
+    }
 
     return (
       <TouchableOpacity key={apt.id} style={styles.recentItem} onPress={() => navigation.navigate('AppointmentsTab')}>
-        <View style={styles.recentItemLeft}>
+        <View style={[styles.recentItemLeft, { flex: 1, marginRight: 10 }]}>
           <View style={styles.iconCircle}>
             <FontAwesome5 name="user-md" size={16} color={colors.primary} />
           </View>
-          <View>
-            <Text style={styles.recentTitle}>{activityText}</Text>
-            <Text style={styles.recentSub}>Dr. {apt.professional?.user?.fullName || 'Unknown'} • {new Date(apt.updatedAt || apt.createdAt || apt.scheduledDate).toLocaleString()}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.recentTitle} numberOfLines={1}>{activityText}</Text>
+            <Text style={styles.recentSub} numberOfLines={1}>
+              Dr. {apt.professional?.user?.fullName || 'Unknown'} • {new Date(apt.updatedAt || apt.createdAt || apt.scheduledDate).toLocaleString()}
+            </Text>
           </View>
         </View>
-        <View style={[styles.statusBadge, apt.status === 'PENDING' ? styles.bgWarning : (apt.status === 'CONFIRMED' ? styles.bgPrimary : (apt.status === 'COMPLETED' ? styles.bgSuccess : styles.bgDanger))]}>
-          <Text style={styles.statusText}>{apt.status}</Text>
+        <View style={[
+          styles.statusBadge,
+          { flexShrink: 0 },
+          apt.status === 'PENDING' ? styles.bgWarning : (apt.status === 'CONFIRMED' ? styles.bgPrimary : (apt.status === 'COMPLETED' ? styles.bgSuccess : styles.bgDanger))
+        ]}>
+          <Text style={styles.statusText} numberOfLines={1}>{badgeText}</Text>
         </View>
       </TouchableOpacity>
     );

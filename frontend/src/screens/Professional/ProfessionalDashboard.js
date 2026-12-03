@@ -243,22 +243,56 @@ const ProfessionalDashboard = ({ navigation }) => {
     }
   };
 
-  const renderRecentAppointment = (apt) => (
-    <View style={styles.recentItem}>
-      <View style={{flexDirection: 'row', alignItems: 'center'}}>
-         <View style={styles.iconCircle}>
-           <FontAwesome5 name="user" size={16} color={colors.primary} />
-         </View>
-         <View>
-           <Text style={styles.recentTitle}>{apt.patient?.user?.fullName || 'Patient'}</Text>
-           <Text style={styles.recentSub}>{new Date(apt.scheduledDate).toLocaleDateString()}</Text>
-         </View>
+  const renderRecentAppointment = (apt) => {
+    const isCanceled = apt.status?.startsWith('CANCELED');
+    const badgeLabel =
+      apt.status === 'CANCELED_BY_DOCTOR'
+        ? 'CANCELED'
+        : apt.status === 'CANCELED_BY_PATIENT'
+        ? 'CANCELED'
+        : apt.status === 'IN_PROGRESS'
+        ? 'ACTIVE'
+        : apt.status || 'PENDING';
+    const subNote =
+      apt.status === 'CANCELED_BY_DOCTOR'
+        ? ' • Canceled by You'
+        : apt.status === 'CANCELED_BY_PATIENT'
+        ? ' • Canceled by Patient'
+        : '';
+
+    return (
+      <View style={styles.recentItem}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 10 }}>
+          <View style={styles.iconCircle}>
+            <FontAwesome5 name="user" size={16} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.recentTitle} numberOfLines={1}>{apt.patient?.user?.fullName || 'Patient'}</Text>
+            <Text style={styles.recentSub} numberOfLines={1}>
+              {new Date(apt.scheduledDate).toLocaleDateString()}{subNote}
+            </Text>
+          </View>
+        </View>
+        <View
+          style={[
+            styles.statusBadge,
+            { flexShrink: 0 },
+            apt.status === 'PENDING'
+              ? styles.bgWarning
+              : apt.status === 'CONFIRMED'
+              ? styles.bgPrimary
+              : isCanceled
+              ? { backgroundColor: '#fee2e2' }
+              : styles.bgSuccess,
+          ]}
+        >
+          <Text style={[styles.statusText, isCanceled && { color: '#991b1b' }]} numberOfLines={1}>
+            {badgeLabel}
+          </Text>
+        </View>
       </View>
-      <View style={[styles.statusBadge, apt.status === 'PENDING' ? styles.bgWarning : (apt.status === 'CONFIRMED' ? styles.bgPrimary : styles.bgSuccess)]}>
-        <Text style={styles.statusText}>{apt.status}</Text>
-      </View>
-    </View>
-  );
+    );
+  };
 
   const styles = getStyles(colors);
 
