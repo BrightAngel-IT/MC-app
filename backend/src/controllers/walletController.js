@@ -50,9 +50,24 @@ exports.getMyWallet = async (req, res) => {
             };
         });
 
+        const savedBankDetails = {
+            bankName: wallet.bankName || '',
+            accountNumber: wallet.bankAccountNumber || '',
+            accountHolderName: wallet.bankAccountHolderName || '',
+            branchName: wallet.bankBranchName || ''
+        };
+        const isBankDetailsComplete = Boolean(
+            savedBankDetails.bankName.trim() &&
+            savedBankDetails.accountNumber.trim() &&
+            savedBankDetails.accountHolderName.trim() &&
+            savedBankDetails.branchName.trim()
+        );
+
         return res.status(200).json({
             walletBalance: wallet.walletBalance,
             isWalletBlocked: wallet.isWalletBlocked,
+            savedBankDetails,
+            isBankDetailsComplete,
             transactions: enrichedTransactions
         });
 
@@ -70,8 +85,11 @@ exports.getProfessionalWalletByAdmin = async (req,res) => {
             include: {
              user:true,
              walletTransactions:{
-                orderBy:{createdAt: 'asc'}
-             }   
+                orderBy:{createdAt: 'desc'}
+             },
+             payoutRequests:{
+                orderBy:{createdAt: 'desc'}
+             }
             }
         });
 
@@ -80,9 +98,18 @@ exports.getProfessionalWalletByAdmin = async (req,res) => {
         }
 
         return res.status(200).json({
+            professionalId: prof.id,
             doctorName: prof.user.fullName,
             walletBalance: prof.walletBalance,
-            transactions: prof.walletTransactions
+            isWalletBlocked: prof.isWalletBlocked,
+            bankDetails: {
+                bankName: prof.bankName || '',
+                accountNumber: prof.bankAccountNumber || '',
+                accountHolderName: prof.bankAccountHolderName || '',
+                branchName: prof.bankBranchName || ''
+            },
+            transactions: prof.walletTransactions,
+            payoutRequests: prof.payoutRequests || []
         });
     } catch (error) {
         console.log(error);
@@ -293,10 +320,16 @@ exports.getAllFinancialLedger = async (req, res) => {
             professionals: professionals.map(p => ({
                 id: p.id,
                 name: p.user?.fullName || 'Professional',
+                doctorName: p.user?.fullName || 'Professional',
+                specialization: p.specialization || '',
                 role: p.user?.role,
                 phone: p.user?.phone,
                 walletBalance: p.walletBalance || 0,
-                isWalletBlocked: p.isWalletBlocked
+                isWalletBlocked: p.isWalletBlocked,
+                bankName: p.bankName || '',
+                bankAccountNumber: p.bankAccountNumber || '',
+                bankAccountHolderName: p.bankAccountHolderName || '',
+                bankBranchName: p.bankBranchName || ''
             })),
             transactions: transactions.map(tx => ({
                 id: tx.id,

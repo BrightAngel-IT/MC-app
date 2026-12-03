@@ -628,10 +628,12 @@ exports.getProfessionals = async (req ,res) => {
             include:{
              user: {select: {fullName:true, role:true, phone:true}},
             }
-        }) ;
+        });
+
+        const safeProfessionals = professionals.map(({ bankName, bankAccountNumber, bankAccountHolderName, bankBranchName, ...rest }) => rest);
 
         if(!professionals) return res.status(404).json({message: 'Professionals not found'});
-        return res.status(200).json({message: 'Professionals fetched successfully', professionals})
+        return res.status(200).json({message: 'Professionals fetched successfully', professionals: safeProfessionals})
     } catch (error) {
         console.log(error);
         return res.status(500).json({message: 'Internal server error'});
@@ -1053,7 +1055,8 @@ exports.getNearbyProfessionals = async (req, res) => {
                 where: filter,
                 include: { user: { select: { fullName: true, role: true, phone: true } } }
             });
-            results = [...results, ...professionals];
+            const safeProfs = professionals.map(({ bankName, bankAccountNumber, bankAccountHolderName, bankBranchName, ...rest }) => rest);
+            results = [...results, ...safeProfs];
         }
 
         if (!roleFilter || roleFilter === 'ALL' || roleFilter === 'PHARMACIST') {

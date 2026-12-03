@@ -106,6 +106,10 @@ model ProfessionalProfile {
   visitDays              String? @default("Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday")
   walletBalance          Float   @default(0.0)
   isWalletBlocked        Boolean @default(false)
+  bankName               String?
+  bankAccountNumber      String?
+  bankAccountHolderName  String?
+  bankBranchName         String?
   licenseIssuedYear      Int?
   licenseNumber          String?
   idFrontImage           String? @db.Text

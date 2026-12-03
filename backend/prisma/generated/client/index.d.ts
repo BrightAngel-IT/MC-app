@@ -7046,6 +7046,10 @@ export namespace Prisma {
     visitDays: string | null
     walletBalance: number | null
     isWalletBlocked: boolean | null
+    bankName: string | null
+    bankAccountNumber: string | null
+    bankAccountHolderName: string | null
+    bankBranchName: string | null
     licenseIssuedYear: number | null
     licenseNumber: string | null
     idFrontImage: string | null
@@ -7087,6 +7091,10 @@ export namespace Prisma {
     visitDays: string | null
     walletBalance: number | null
     isWalletBlocked: boolean | null
+    bankName: string | null
+    bankAccountNumber: string | null
+    bankAccountHolderName: string | null
+    bankBranchName: string | null
     licenseIssuedYear: number | null
     licenseNumber: string | null
     idFrontImage: string | null
@@ -7128,6 +7136,10 @@ export namespace Prisma {
     visitDays: number
     walletBalance: number
     isWalletBlocked: number
+    bankName: number
+    bankAccountNumber: number
+    bankAccountHolderName: number
+    bankBranchName: number
     licenseIssuedYear: number
     licenseNumber: number
     idFrontImage: number
@@ -7191,6 +7203,10 @@ export namespace Prisma {
     visitDays?: true
     walletBalance?: true
     isWalletBlocked?: true
+    bankName?: true
+    bankAccountNumber?: true
+    bankAccountHolderName?: true
+    bankBranchName?: true
     licenseIssuedYear?: true
     licenseNumber?: true
     idFrontImage?: true
@@ -7232,6 +7248,10 @@ export namespace Prisma {
     visitDays?: true
     walletBalance?: true
     isWalletBlocked?: true
+    bankName?: true
+    bankAccountNumber?: true
+    bankAccountHolderName?: true
+    bankBranchName?: true
     licenseIssuedYear?: true
     licenseNumber?: true
     idFrontImage?: true
@@ -7273,6 +7293,10 @@ export namespace Prisma {
     visitDays?: true
     walletBalance?: true
     isWalletBlocked?: true
+    bankName?: true
+    bankAccountNumber?: true
+    bankAccountHolderName?: true
+    bankBranchName?: true
     licenseIssuedYear?: true
     licenseNumber?: true
     idFrontImage?: true
@@ -7401,6 +7425,10 @@ export namespace Prisma {
     visitDays: string | null
     walletBalance: number
     isWalletBlocked: boolean
+    bankName: string | null
+    bankAccountNumber: string | null
+    bankAccountHolderName: string | null
+    bankBranchName: string | null
     licenseIssuedYear: number | null
     licenseNumber: string | null
     idFrontImage: string | null
@@ -7461,6 +7489,10 @@ export namespace Prisma {
     visitDays?: boolean
     walletBalance?: boolean
     isWalletBlocked?: boolean
+    bankName?: boolean
+    bankAccountNumber?: boolean
+    bankAccountHolderName?: boolean
+    bankBranchName?: boolean
     licenseIssuedYear?: boolean
     licenseNumber?: boolean
     idFrontImage?: boolean
@@ -7513,6 +7545,10 @@ export namespace Prisma {
     visitDays?: boolean
     walletBalance?: boolean
     isWalletBlocked?: boolean
+    bankName?: boolean
+    bankAccountNumber?: boolean
+    bankAccountHolderName?: boolean
+    bankBranchName?: boolean
     licenseIssuedYear?: boolean
     licenseNumber?: boolean
     idFrontImage?: boolean
@@ -7555,6 +7591,10 @@ export namespace Prisma {
     visitDays?: boolean
     walletBalance?: boolean
     isWalletBlocked?: boolean
+    bankName?: boolean
+    bankAccountNumber?: boolean
+    bankAccountHolderName?: boolean
+    bankBranchName?: boolean
     licenseIssuedYear?: boolean
     licenseNumber?: boolean
     idFrontImage?: boolean
@@ -7597,6 +7637,10 @@ export namespace Prisma {
     visitDays?: boolean
     walletBalance?: boolean
     isWalletBlocked?: boolean
+    bankName?: boolean
+    bankAccountNumber?: boolean
+    bankAccountHolderName?: boolean
+    bankBranchName?: boolean
     licenseIssuedYear?: boolean
     licenseNumber?: boolean
     idFrontImage?: boolean
@@ -7612,7 +7656,7 @@ export namespace Prisma {
     contactPhone?: boolean
   }
 
-  export type ProfessionalProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "fullName" | "specialization" | "qualifications" | "licenseFrontImage" | "licenseBackImage" | "address" | "idCardNumber" | "workingHospital" | "isCurrentlyWorking" | "ambulanceVehicleNumber" | "attachedHospital" | "availabilityStatus" | "rating" | "locationLat" | "locationLng" | "bookingFee" | "serviceRadius" | "serveEverywhere" | "visitStartHour" | "visitEndHour" | "visitDays" | "walletBalance" | "isWalletBlocked" | "licenseIssuedYear" | "licenseNumber" | "idFrontImage" | "idBackImage" | "policies" | "facilities" | "coverImage" | "profileImage" | "socialFacebook" | "socialInstagram" | "socialWhatsapp" | "socialWebsite" | "contactPhone", ExtArgs["result"]["professionalProfile"]>
+  export type ProfessionalProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "fullName" | "specialization" | "qualifications" | "licenseFrontImage" | "licenseBackImage" | "address" | "idCardNumber" | "workingHospital" | "isCurrentlyWorking" | "ambulanceVehicleNumber" | "attachedHospital" | "availabilityStatus" | "rating" | "locationLat" | "locationLng" | "bookingFee" | "serviceRadius" | "serveEverywhere" | "visitStartHour" | "visitEndHour" | "visitDays" | "walletBalance" | "isWalletBlocked" | "bankName" | "bankAccountNumber" | "bankAccountHolderName" | "bankBranchName" | "licenseIssuedYear" | "licenseNumber" | "idFrontImage" | "idBackImage" | "policies" | "facilities" | "coverImage" | "profileImage" | "socialFacebook" | "socialInstagram" | "socialWhatsapp" | "socialWebsite" | "contactPhone", ExtArgs["result"]["professionalProfile"]>
   export type ProfessionalProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     appointments?: boolean | ProfessionalProfile$appointmentsArgs<ExtArgs>
@@ -7673,6 +7717,10 @@ export namespace Prisma {
       visitDays: string | null
       walletBalance: number
       isWalletBlocked: boolean
+      bankName: string | null
+      bankAccountNumber: string | null
+      bankAccountHolderName: string | null
+      bankBranchName: string | null
       licenseIssuedYear: number | null
       licenseNumber: string | null
       idFrontImage: string | null
@@ -8144,6 +8192,10 @@ export namespace Prisma {
     readonly visitDays: FieldRef<"ProfessionalProfile", 'String'>
     readonly walletBalance: FieldRef<"ProfessionalProfile", 'Float'>
     readonly isWalletBlocked: FieldRef<"ProfessionalProfile", 'Boolean'>
+    readonly bankName: FieldRef<"ProfessionalProfile", 'String'>
+    readonly bankAccountNumber: FieldRef<"ProfessionalProfile", 'String'>
+    readonly bankAccountHolderName: FieldRef<"ProfessionalProfile", 'String'>
+    readonly bankBranchName: FieldRef<"ProfessionalProfile", 'String'>
     readonly licenseIssuedYear: FieldRef<"ProfessionalProfile", 'Int'>
     readonly licenseNumber: FieldRef<"ProfessionalProfile", 'String'>
     readonly idFrontImage: FieldRef<"ProfessionalProfile", 'String'>
@@ -31788,6 +31840,10 @@ export namespace Prisma {
     visitDays: 'visitDays',
     walletBalance: 'walletBalance',
     isWalletBlocked: 'isWalletBlocked',
+    bankName: 'bankName',
+    bankAccountNumber: 'bankAccountNumber',
+    bankAccountHolderName: 'bankAccountHolderName',
+    bankBranchName: 'bankBranchName',
     licenseIssuedYear: 'licenseIssuedYear',
     licenseNumber: 'licenseNumber',
     idFrontImage: 'idFrontImage',
@@ -32496,6 +32552,10 @@ export namespace Prisma {
     visitDays?: StringNullableFilter<"ProfessionalProfile"> | string | null
     walletBalance?: FloatFilter<"ProfessionalProfile"> | number
     isWalletBlocked?: BoolFilter<"ProfessionalProfile"> | boolean
+    bankName?: StringNullableFilter<"ProfessionalProfile"> | string | null
+    bankAccountNumber?: StringNullableFilter<"ProfessionalProfile"> | string | null
+    bankAccountHolderName?: StringNullableFilter<"ProfessionalProfile"> | string | null
+    bankBranchName?: StringNullableFilter<"ProfessionalProfile"> | string | null
     licenseIssuedYear?: IntNullableFilter<"ProfessionalProfile"> | number | null
     licenseNumber?: StringNullableFilter<"ProfessionalProfile"> | string | null
     idFrontImage?: StringNullableFilter<"ProfessionalProfile"> | string | null
@@ -32547,6 +32607,10 @@ export namespace Prisma {
     visitDays?: SortOrderInput | SortOrder
     walletBalance?: SortOrder
     isWalletBlocked?: SortOrder
+    bankName?: SortOrderInput | SortOrder
+    bankAccountNumber?: SortOrderInput | SortOrder
+    bankAccountHolderName?: SortOrderInput | SortOrder
+    bankBranchName?: SortOrderInput | SortOrder
     licenseIssuedYear?: SortOrderInput | SortOrder
     licenseNumber?: SortOrderInput | SortOrder
     idFrontImage?: SortOrderInput | SortOrder
@@ -32601,6 +32665,10 @@ export namespace Prisma {
     visitDays?: StringNullableFilter<"ProfessionalProfile"> | string | null
     walletBalance?: FloatFilter<"ProfessionalProfile"> | number
     isWalletBlocked?: BoolFilter<"ProfessionalProfile"> | boolean
+    bankName?: StringNullableFilter<"ProfessionalProfile"> | string | null
+    bankAccountNumber?: StringNullableFilter<"ProfessionalProfile"> | string | null
+    bankAccountHolderName?: StringNullableFilter<"ProfessionalProfile"> | string | null
+    bankBranchName?: StringNullableFilter<"ProfessionalProfile"> | string | null
     licenseIssuedYear?: IntNullableFilter<"ProfessionalProfile"> | number | null
     licenseNumber?: StringNullableFilter<"ProfessionalProfile"> | string | null
     idFrontImage?: StringNullableFilter<"ProfessionalProfile"> | string | null
@@ -32652,6 +32720,10 @@ export namespace Prisma {
     visitDays?: SortOrderInput | SortOrder
     walletBalance?: SortOrder
     isWalletBlocked?: SortOrder
+    bankName?: SortOrderInput | SortOrder
+    bankAccountNumber?: SortOrderInput | SortOrder
+    bankAccountHolderName?: SortOrderInput | SortOrder
+    bankBranchName?: SortOrderInput | SortOrder
     licenseIssuedYear?: SortOrderInput | SortOrder
     licenseNumber?: SortOrderInput | SortOrder
     idFrontImage?: SortOrderInput | SortOrder
@@ -32701,6 +32773,10 @@ export namespace Prisma {
     visitDays?: StringNullableWithAggregatesFilter<"ProfessionalProfile"> | string | null
     walletBalance?: FloatWithAggregatesFilter<"ProfessionalProfile"> | number
     isWalletBlocked?: BoolWithAggregatesFilter<"ProfessionalProfile"> | boolean
+    bankName?: StringNullableWithAggregatesFilter<"ProfessionalProfile"> | string | null
+    bankAccountNumber?: StringNullableWithAggregatesFilter<"ProfessionalProfile"> | string | null
+    bankAccountHolderName?: StringNullableWithAggregatesFilter<"ProfessionalProfile"> | string | null
+    bankBranchName?: StringNullableWithAggregatesFilter<"ProfessionalProfile"> | string | null
     licenseIssuedYear?: IntNullableWithAggregatesFilter<"ProfessionalProfile"> | number | null
     licenseNumber?: StringNullableWithAggregatesFilter<"ProfessionalProfile"> | string | null
     idFrontImage?: StringNullableWithAggregatesFilter<"ProfessionalProfile"> | string | null
@@ -34577,6 +34653,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -34628,6 +34708,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -34677,6 +34761,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -34728,6 +34816,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -34778,6 +34870,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -34818,6 +34914,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -34859,6 +34959,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37035,6 +37139,10 @@ export namespace Prisma {
     visitDays?: SortOrder
     walletBalance?: SortOrder
     isWalletBlocked?: SortOrder
+    bankName?: SortOrder
+    bankAccountNumber?: SortOrder
+    bankAccountHolderName?: SortOrder
+    bankBranchName?: SortOrder
     licenseIssuedYear?: SortOrder
     licenseNumber?: SortOrder
     idFrontImage?: SortOrder
@@ -37086,6 +37194,10 @@ export namespace Prisma {
     visitDays?: SortOrder
     walletBalance?: SortOrder
     isWalletBlocked?: SortOrder
+    bankName?: SortOrder
+    bankAccountNumber?: SortOrder
+    bankAccountHolderName?: SortOrder
+    bankBranchName?: SortOrder
     licenseIssuedYear?: SortOrder
     licenseNumber?: SortOrder
     idFrontImage?: SortOrder
@@ -37127,6 +37239,10 @@ export namespace Prisma {
     visitDays?: SortOrder
     walletBalance?: SortOrder
     isWalletBlocked?: SortOrder
+    bankName?: SortOrder
+    bankAccountNumber?: SortOrder
+    bankAccountHolderName?: SortOrder
+    bankBranchName?: SortOrder
     licenseIssuedYear?: SortOrder
     licenseNumber?: SortOrder
     idFrontImage?: SortOrder
@@ -40182,6 +40298,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -40231,6 +40351,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -40457,6 +40581,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40506,6 +40634,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -42206,6 +42338,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -42256,6 +42392,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -42452,6 +42592,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -42502,6 +42646,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -42636,6 +42784,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -42686,6 +42838,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -42812,6 +42968,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -42862,6 +43022,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -43103,6 +43267,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -43153,6 +43321,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -43381,6 +43553,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -43431,6 +43607,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44360,6 +44540,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -44410,6 +44594,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -44513,6 +44701,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44563,6 +44755,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44728,6 +44924,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -44778,6 +44978,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -44881,6 +45085,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44931,6 +45139,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44979,6 +45191,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -45029,6 +45245,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -45093,6 +45313,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -45143,6 +45367,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -45191,6 +45419,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -45241,6 +45473,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -45305,6 +45541,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -45355,6 +45595,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -45403,6 +45647,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -45453,6 +45701,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -45517,6 +45769,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -45567,6 +45823,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -45615,6 +45875,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -45665,6 +45929,10 @@ export namespace Prisma {
     visitDays?: string | null
     walletBalance?: number
     isWalletBlocked?: boolean
+    bankName?: string | null
+    bankAccountNumber?: string | null
+    bankAccountHolderName?: string | null
+    bankBranchName?: string | null
     licenseIssuedYear?: number | null
     licenseNumber?: string | null
     idFrontImage?: string | null
@@ -45729,6 +45997,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null
@@ -45779,6 +46051,10 @@ export namespace Prisma {
     visitDays?: NullableStringFieldUpdateOperationsInput | string | null
     walletBalance?: FloatFieldUpdateOperationsInput | number
     isWalletBlocked?: BoolFieldUpdateOperationsInput | boolean
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountHolderName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranchName?: NullableStringFieldUpdateOperationsInput | string | null
     licenseIssuedYear?: NullableIntFieldUpdateOperationsInput | number | null
     licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
     idFrontImage?: NullableStringFieldUpdateOperationsInput | string | null

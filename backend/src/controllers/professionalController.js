@@ -4,6 +4,27 @@ const { getDateFilter } = require('../utils/dateFilter');
 const notificationService = require('../services/notificationService');
 const { saveBase64Image } = require('../utils/fileUpload');
 
+const BANK_FIELD_LABELS = {
+    bankName: 'Bank Name',
+    bankAccountNumber: 'Account Number',
+    bankAccountHolderName: 'Account Holder Name',
+    bankBranchName: 'Branch Name',
+};
+
+const getMissingBankFields = (profile) => {
+    const missing = [];
+    if (!profile?.bankName || !String(profile.bankName).trim()) missing.push('bankName');
+    if (!profile?.bankAccountNumber || !String(profile.bankAccountNumber).trim()) missing.push('bankAccountNumber');
+    if (!profile?.bankAccountHolderName || !String(profile.bankAccountHolderName).trim()) missing.push('bankAccountHolderName');
+    if (!profile?.bankBranchName || !String(profile.bankBranchName).trim()) missing.push('bankBranchName');
+    return missing;
+};
+
+const getBankCompletionPercentage = (missingFields) => {
+    const completed = Math.max(0, 4 - (missingFields?.length || 0));
+    return Math.round((completed / 4) * 100);
+};
+
 exports.getDashboard = async (req, res) => {
     try {
         const { filter, customStart, customEnd } = req.query;
@@ -32,8 +53,18 @@ exports.getDashboard = async (req, res) => {
         };
 
         const recents = appointments.slice(0, 7);
+        const missingBankFields = getMissingBankFields(prof);
+        const bankCompletionPercentage = getBankCompletionPercentage(missingBankFields);
 
-        res.status(200).json({ appointments, stats, recents, profile: prof });
+        res.status(200).json({
+            appointments,
+            stats,
+            recents,
+            profile: prof,
+            missingBankFields,
+            bankCompletionPercentage,
+            isBankDetailsComplete: missingBankFields.length === 0
+        });
     } catch (error) {
         console.error("Dashboard error:", error);
         res.status(500).json({ message: "Error fetching dashboard", error: error.message });
@@ -601,7 +632,14 @@ exports.getProfile = async (req, res) => {
             include: { user: true }
         });
         if (!profile) return res.status(404).json({ message: 'Profile not found' });
-        res.status(200).json(profile);
+        const missingBankFields = getMissingBankFields(profile);
+        const bankCompletionPercentage = getBankCompletionPercentage(missingBankFields);
+        res.status(200).json({
+            ...profile,
+            missingBankFields,
+            bankCompletionPercentage,
+            isBankDetailsComplete: missingBankFields.length === 0
+        });
     } catch (error) {
         console.log(error);
         res.status(500).json({ message: 'Error fetching profile' });
@@ -625,7 +663,11 @@ exports.updateProfile = async (req, res) => {
             newPassword,
             visitStartHour,
             visitEndHour,
-            visitDays
+            visitDays,
+            bankName,
+            bankAccountNumber,
+            bankAccountHolderName,
+            bankBranchName
         } = req.body;
         
         const profile = await prisma.professionalProfile.findUnique({ 
@@ -633,6 +675,31 @@ exports.updateProfile = async (req, res) => {
             include: { user: true }
         });
         if (!profile) return res.status(404).json({ message: 'Profile not found' });
+
+        // Compute effective bank details (incoming values or existing saved values)
+        const effectiveBank = {
+            bankName: bankName !== undefined ? (String(bankName).trim() || null) : profile.bankName,
+            bankAccountNumber: bankAccountNumber !== undefined ? (String(bankAccountNumber).trim() || null) : profile.bankAccountNumber,
+            bankAccountHolderName: bankAccountHolderName !== undefined ? (String(bankAccountHolderName).trim() || null) : profile.bankAccountHolderName,
+            bankBranchName: bankBranchName !== undefined ? (String(bankBranchName).trim() || null) : profile.bankBranchName,
+        };
+
+        const effectiveMissingBank = getMissingBankFields(effectiveBank);
+        const isSettingLocation =
+            (locationLat !== undefined && locationLat !== null && locationLat !== profile.locationLat) ||
+            (locationLng !== undefined && locationLng !== null && locationLng !== profile.locationLng);
+
+        // Enforce 100% bank account details before allowing working location setup
+        if (isSettingLocation && effectiveMissingBank.length > 0) {
+            const pct = getBankCompletionPercentage(effectiveMissingBank);
+            const labels = effectiveMissingBank.map(f => BANK_FIELD_LABELS[f] || f).join(', ');
+            return res.status(400).json({
+                code: 'BANK_DETAILS_INCOMPLETE',
+                missingBankFields: effectiveMissingBank,
+                bankCompletionPercentage: pct,
+                message: `Your bank account details are only ${pct}% complete. Please fill in ${labels} before setting up your working location.`
+            });
+        }
 
         // If user wants to update password
         if (newPassword) {
@@ -695,12 +762,25 @@ exports.updateProfile = async (req, res) => {
                 availabilityStatus: availabilityStatus !== undefined ? availabilityStatus : profile.availabilityStatus,
                 visitStartHour: visitStartHour !== undefined ? visitStartHour : profile.visitStartHour,
                 visitEndHour: visitEndHour !== undefined ? visitEndHour : profile.visitEndHour,
-                visitDays: visitDays !== undefined ? visitDays : profile.visitDays
+                visitDays: visitDays !== undefined ? visitDays : profile.visitDays,
+                bankName: effectiveBank.bankName,
+                bankAccountNumber: effectiveBank.bankAccountNumber,
+                bankAccountHolderName: effectiveBank.bankAccountHolderName,
+                bankBranchName: effectiveBank.bankBranchName
             },
             include: { user: true }
         });
+
+        const missingBankFields = getMissingBankFields(updated);
+        const bankCompletionPercentage = getBankCompletionPercentage(missingBankFields);
         
-        res.status(200).json({ message: 'Profile updated successfully', profile: updated });
+        res.status(200).json({
+            message: 'Profile updated successfully',
+            profile: updated,
+            missingBankFields,
+            bankCompletionPercentage,
+            isBankDetailsComplete: missingBankFields.length === 0
+        });
     } catch (error) {
         console.log(error);
         res.status(500).json({ message: 'Error updating profile', error: error.message });

@@ -191,6 +191,9 @@ exports.getAllUsers = async(req,res) => {
                         elderHomePosts: {
                             take: 5,
                             orderBy: { createdAt: 'desc' }
+                        },
+                        payoutRequests: {
+                            orderBy: { createdAt: 'desc' }
                         }
                     }
                 },

@@ -5,3 +5,5 @@ dist/
 build_medical.zip
 build.zip
 *.log
+*firebase-adminsdk*.json
+fcm-service-account.json
