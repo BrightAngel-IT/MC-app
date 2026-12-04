@@ -515,22 +515,22 @@ const DoctorSearch = ({ navigation, route }) => {
       <View style={{
         flexDirection: 'row', 
         gap: 10,
-        marginTop: 6,
-        justifyContent: Platform.OS === 'web' ? 'flex-end' : 'stretch'
+        marginTop: 8,
+        width: '100%',
       }}>
         <TouchableOpacity 
           style={styles.seeOnMapBtn} 
           onPress={() => handleSeeOnMap(item)}
         >
           <Ionicons name="map-outline" size={16} color={colors.primary} />
-          <Text style={styles.seeOnMapText}>{t('see_on_map')}</Text>
+          <Text style={styles.seeOnMapText} numberOfLines={1}>{t('see_on_map')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity 
           style={styles.bookButton} 
           onPress={() => handleOpenBook(item)}
         >
-          <Text style={styles.bookButtonText}>{t('book_appointment_btn')}</Text>
+          <Text style={styles.bookButtonText} numberOfLines={1}>{t('book_appointment_btn')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -1026,29 +1026,33 @@ const getStyles = (colors) => StyleSheet.create({
   specialization: { fontSize: 14, color: colors.primary, marginTop: 2 },
   hospital: { fontSize: 12, color: colors.textLight, marginTop: 2 },
   bookButton: { 
+    flex: 1.3,
+    minWidth: 0,
     backgroundColor: colors.primary, 
     paddingVertical: 10, 
-    paddingHorizontal: 18, 
+    paddingHorizontal: 12, 
     borderRadius: 8, 
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 40,
-    ...(Platform.OS === 'web' ? { flexGrow: 0, minWidth: 160 } : { flex: 1 }),
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}),
   },
   bookButtonText: { color: colors.surface, fontWeight: 'bold', fontSize: 13 },
   seeOnMapBtn: { 
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row', 
     alignItems: 'center', 
     justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 14, 
+    gap: 5,
+    paddingHorizontal: 10, 
     paddingVertical: 10, 
     borderRadius: 8, 
     borderWidth: 1, 
     borderColor: colors.primary,
     backgroundColor: colors.surfaceLight || colors.surface,
     minHeight: 40,
-    ...(Platform.OS === 'web' ? { flexGrow: 0, minWidth: 140 } : {}),
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}),
   },
   seeOnMapText: { color: colors.primary, fontWeight: 'bold', fontSize: 13 },
   noData: { textAlign: 'center', marginTop: 50, color: colors.textLight },

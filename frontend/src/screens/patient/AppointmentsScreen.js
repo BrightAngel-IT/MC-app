@@ -1042,10 +1042,9 @@ const getStyles = (colors) => StyleSheet.create({
 
   actions: { 
     flexDirection: 'row', 
-    gap: 12, 
+    gap: 8, 
     marginTop: 16,
-    flexWrap: 'wrap',
-    justifyContent: Platform.OS === 'web' ? 'flex-end' : 'stretch',
+    width: '100%',
     alignItems: 'center',
   },
   completedActions: {
@@ -1065,32 +1064,27 @@ const getStyles = (colors) => StyleSheet.create({
     width: '100%',
   },
   btn: { 
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center', 
     justifyContent: 'center',
     paddingVertical: 10, 
-    paddingHorizontal: 18,
+    paddingHorizontal: 10,
     borderRadius: SIZES.radius,
     minHeight: 42,
-    ...(Platform.OS === 'web' ? { 
-      flexGrow: 0, 
-      flexShrink: 0,
-      minWidth: 160,
-      cursor: 'pointer' 
-    } : { 
-      flex: 1 
-    }),
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}),
   },
   btnChat: { backgroundColor: colors.primary },
-  btnChatText: { color: '#fff', fontWeight: 'bold', fontSize: 13, flexShrink: 0 },
+  btnChatText: { color: '#fff', fontWeight: 'bold', fontSize: 12.5 },
   btnOutline: { backgroundColor: colors.secondary },
-  btnOutlineText: { color: '#fff', fontWeight: 'bold', fontSize: 13, flexShrink: 0 },
+  btnOutlineText: { color: '#fff', fontWeight: 'bold', fontSize: 12.5 },
   btnDanger: { backgroundColor: colors.danger },
-  btnDangerText: { color: '#fff', fontWeight: 'bold', fontSize: 13, flexShrink: 0 },
+  btnDangerText: { color: '#fff', fontWeight: 'bold', fontSize: 12.5 },
   btnActionSecondary: { backgroundColor: colors.secondary },
   btnActionOutline: { backgroundColor: colors.surfaceLight, borderWidth: 1, borderColor: colors.border },
-  btnTextWhite: { color: '#fff', fontWeight: 'bold', fontSize: 13, flexShrink: 0 },
-  btnTextPrimary: { fontWeight: 'bold', fontSize: 13, flexShrink: 0 },
+  btnTextWhite: { color: '#fff', fontWeight: 'bold', fontSize: 12.5 },
+  btnTextPrimary: { fontWeight: 'bold', fontSize: 12.5 },
   btnPayNow: {
     backgroundColor: '#059669',
     shadowColor: '#059669',

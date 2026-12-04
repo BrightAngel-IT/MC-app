@@ -17,9 +17,12 @@ const AdminDashboard = () => {
 
   return (
     <Tab.Navigator
+      safeAreaInsets={{ bottom: 0 }}
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarIcon: ({ focused, color, size }) => {
+        tabBarShowLabel: true,
+        tabBarLabelPosition: 'below-icon',
+        tabBarIcon: ({ focused, color }) => {
           let iconName;
 
           if (route.name === 'Overview') {
@@ -38,18 +41,29 @@ const AdminDashboard = () => {
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
+        tabBarItemStyle: {
+          paddingVertical: 2,
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
+        tabBarIconStyle: {
+          marginTop: 0,
+          marginBottom: 0,
+        },
         tabBarLabelStyle: {
-          fontSize: 10,
+          fontSize: 10.5,
           fontWeight: '600',
+          lineHeight: 14,
           marginTop: 2,
-          paddingBottom: 2,
+          marginBottom: 0,
+          paddingBottom: 0,
         },
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
           borderTopWidth: 1,
-          paddingBottom: 8,
-          paddingTop: 6,
+          paddingBottom: 6,
+          paddingTop: 4,
           height: 60,
         },
       })}

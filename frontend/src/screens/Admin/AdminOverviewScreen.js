@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, TouchableOpacity, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, TouchableOpacity, TextInput, Alert, Platform } from 'react-native';
 import { useTheme } from '../../context/themeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { LanguageSwitchButton } from '../../components/LanguageSelectorModal';
@@ -110,9 +110,10 @@ const AdminOverviewScreen = () => {
   }
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
     <ScrollView 
       style={styles.container}
-      contentContainerStyle={{ paddingBottom: 110 }}
+      contentContainerStyle={{ paddingBottom: 110, ...(Platform.OS === 'web' ? { maxWidth: 1100, width: '100%', alignSelf: 'center' } : {}) }}
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
     >
@@ -152,9 +153,11 @@ const AdminOverviewScreen = () => {
         onSeeAll={() => navigation.navigate('Users')} 
       />
 
-      {/* Floating AI Assistant */}
-      <FloatingChatbotButton bottomOffset={24} />
     </ScrollView>
+
+      {/* Floating AI Assistant (Fixed over screen, outside ScrollView) */}
+      <FloatingChatbotButton bottomOffset={24} />
+    </View>
   );
 };
 

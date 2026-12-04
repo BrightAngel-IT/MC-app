@@ -410,29 +410,31 @@ const ProfessionalAppointments = ({ route, navigation }) => {
         </TouchableOpacity>
 
         {/* Quick Map and Manage Actions */}
-        <View style={styles.cardBtnRow}>
-          <TouchableOpacity 
-            style={[styles.smallMapBtn, { borderColor: colors.primary, backgroundColor: colors.surface }]}
-            onPress={() => openMapForApt(apt)}
-          >
-            <Ionicons name="map-outline" size={15} color={colors.primary} />
-            <Text style={[styles.smallMapBtnText, { color: colors.primary }]}>View Map</Text>
-          </TouchableOpacity>
+        <View style={styles.cardActionsWrap}>
+          <View style={styles.cardBtnRow}>
+            <TouchableOpacity 
+              style={[styles.smallMapBtn, { borderColor: colors.primary, backgroundColor: colors.surface }]}
+              onPress={() => openMapForApt(apt)}
+            >
+              <Ionicons name="map-outline" size={15} color={colors.primary} />
+              <Text style={[styles.smallMapBtnText, { color: colors.primary }]} numberOfLines={1}>View Map</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={[styles.smallMapBtn, { backgroundColor: '#2563EB', borderColor: '#2563EB' }]}
+              onPress={() => openGoogleMapsDirections(apt)}
+            >
+              <Ionicons name="navigate-outline" size={15} color="#fff" />
+              <Text style={[styles.smallMapBtnText, { color: '#fff' }]} numberOfLines={1}>Google Maps</Text>
+            </TouchableOpacity>
+          </View>
 
           <TouchableOpacity 
-            style={[styles.smallMapBtn, { backgroundColor: '#2563EB', borderColor: '#2563EB' }]}
-            onPress={() => openGoogleMapsDirections(apt)}
-          >
-            <Ionicons name="navigate-outline" size={15} color="#fff" />
-            <Text style={[styles.smallMapBtnText, { color: '#fff' }]}>Google Maps</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity 
-            style={[styles.smallMapBtn, { borderColor: colors.border, backgroundColor: colors.surfaceLight || '#F8FAFC' }]}
+            style={[styles.manageFullBtn, { borderColor: colors.border, backgroundColor: colors.surfaceLight || '#F8FAFC' }]}
             onPress={() => openActionModal(apt)}
           >
             <Ionicons name="ellipsis-horizontal" size={15} color={colors.text} />
-            <Text style={[styles.smallMapBtnText, { color: colors.text }]}>Manage</Text>
+            <Text style={[styles.smallMapBtnText, { color: colors.text }]} numberOfLines={1}>Manage</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -976,8 +978,8 @@ const getStyles = (colors) => StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 6,
   },
-  aptHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  patientName: { fontSize: 16, fontWeight: 'bold', color: colors.text },
+  aptHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 },
+  patientName: { fontSize: 16, fontWeight: 'bold', color: colors.text, flex: 1 },
   aptTime: { fontSize: 14, color: colors.primary, marginBottom: 4, fontWeight: '600' },
   aptReason: { fontSize: 13, color: colors.textLight, fontStyle: 'italic', marginTop: 2 },
   
@@ -986,31 +988,45 @@ const getStyles = (colors) => StyleSheet.create({
   distBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, borderWidth: 1, gap: 3 },
   distText: { fontSize: 11, fontWeight: 'bold' },
   feeBreakdownRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4, justifyContent: 'space-between' },
+  cardActionsWrap: {
+    marginTop: 14,
+    gap: 8,
+  },
   cardBtnRow: { 
     flexDirection: 'row', 
     gap: 10, 
-    marginTop: 14,
-    flexWrap: 'wrap',
-    justifyContent: Platform.OS === 'web' ? 'flex-end' : 'stretch'
+    width: '100%',
   },
   smallMapBtn: { 
+    flex: 1,
     flexDirection: 'row', 
     alignItems: 'center', 
     justifyContent: 'center', 
-    paddingVertical: 9, 
-    paddingHorizontal: 16, 
+    paddingVertical: 10, 
+    paddingHorizontal: 12, 
     borderRadius: 8, 
     borderWidth: 1, 
     gap: 6,
-    minHeight: 38,
-    ...(Platform.OS === 'web' ? { flexGrow: 0, minWidth: 140 } : { flex: 1 })
+    minHeight: 40,
   },
-  smallMapBtnText: { fontSize: 12, fontWeight: 'bold' },
+  manageFullBtn: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    borderWidth: 1,
+    gap: 6,
+    minHeight: 40,
+  },
+  smallMapBtnText: { fontSize: 12.5, fontWeight: 'bold' },
 
   modalInfoBox: { padding: 12, borderRadius: 12, borderWidth: 1, marginVertical: 12 },
   modalMapBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 8, borderWidth: 1 },
 
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
+  statusBadge: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12, flexShrink: 0, maxWidth: '52%' },
   bgWarning: { backgroundColor: colors.warning + '20' },
   bgPrimary: { backgroundColor: colors.primary + '20' },
   bgSuccess: { backgroundColor: colors.success + '20' },

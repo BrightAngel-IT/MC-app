@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, SectionList, TouchableOpacity, Alert, ActivityIndicator, Modal, TextInput, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, SectionList, TouchableOpacity, Alert, ActivityIndicator, Modal, TextInput, ScrollView, Platform } from 'react-native';
 import { useTheme } from '../../context/themeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { SIZES } from '../../styles/theme';
@@ -209,10 +209,7 @@ const LabTechSearch = ({ route }) => {
         Certified laboratory technician available for blood tests, sample collection, and analysis.
       </Text>
 
-      <View style={{
-        marginTop: 6,
-        alignItems: Platform.OS === 'web' ? 'flex-end' : 'stretch'
-      }}>
+      <View style={{ marginTop: 6, width: '100%' }}>
         <TouchableOpacity 
           style={styles.bookBtn}
           onPress={() => handleOpenBook(item)}
@@ -512,14 +509,15 @@ const getStyles = (colors) => StyleSheet.create({
   ratingText: { marginLeft: 4, fontSize: 12, fontWeight: 'bold', color: '#92400e' },
   bio: { fontSize: 13, color: colors.textLight, lineHeight: 20, marginBottom: 16 },
   bookBtn: { 
+    width: '100%',
     backgroundColor: colors.roles.LAB_TECH.primary, 
-    paddingVertical: 10, 
-    paddingHorizontal: 20, 
+    paddingVertical: 11, 
+    paddingHorizontal: 16, 
     borderRadius: SIZES.radius, 
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 40,
-    ...(Platform.OS === 'web' ? { minWidth: 180 } : {}),
+    minHeight: 42,
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}),
   },
   bookBtnText: { color: '#fff', fontSize: 14, fontWeight: 'bold' },
   
@@ -528,8 +526,9 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.surface, 
     width: '100%', 
     maxWidth: 550,
+    maxHeight: '92%',
     borderRadius: SIZES.radiusLg, 
-    padding: 24 
+    padding: 20 
   },
   modalTitle: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 20 },
   label: { fontSize: 13, color: colors.text, fontWeight: '600', marginBottom: 8, marginTop: 10 },

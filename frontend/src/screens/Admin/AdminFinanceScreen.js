@@ -141,7 +141,7 @@ const AdminFinanceScreen = ({ navigation }) => {
 
       <ScrollView 
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
-        contentContainerStyle={{ paddingBottom: 60 }}
+        contentContainerStyle={{ paddingBottom: 60, ...(Platform.OS === 'web' ? { maxWidth: 1100, width: '100%', alignSelf: 'center' } : {}) }}
       >
         {/* KPI Summary Cards */}
         {summary && (

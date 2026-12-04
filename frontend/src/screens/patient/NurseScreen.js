@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, SectionList, TouchableOpacity, Alert, ActivityIndicator, Modal, TextInput, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, SectionList, TouchableOpacity, Alert, ActivityIndicator, Modal, TextInput, ScrollView, Platform } from 'react-native';
 import { useTheme } from '../../context/themeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { SIZES } from '../../styles/theme';
@@ -243,10 +243,7 @@ const NurseScreen = ({ route }) => {
           )}
         </View>
       </View>
-      <View style={{
-        marginTop: 10,
-        alignItems: Platform.OS === 'web' ? 'flex-end' : 'stretch'
-      }}>
+      <View style={{ marginTop: 10, width: '100%' }}>
         <TouchableOpacity style={styles.bookBtn} onPress={() => handleOpenBook(item)}>
           <Text style={styles.bookBtnText}>Request Home Visit</Text>
         </TouchableOpacity>
@@ -575,14 +572,15 @@ const getStyles = (colors) => StyleSheet.create({
     marginHorizontal: 4,
   },
   bookBtn: {
+    width: '100%',
     backgroundColor: colors.roles.NURSE.primary,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
     borderRadius: SIZES.radius,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 40,
-    ...(Platform.OS === 'web' ? { minWidth: 180 } : {}),
+    minHeight: 42,
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}),
   },
   bookBtnText: {
     color: '#ffffff',

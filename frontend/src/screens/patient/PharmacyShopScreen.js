@@ -379,7 +379,7 @@ const PharmacyShopScreen = ({ route, navigation }) => {
                 <View style={{ height: 200, marginBottom: 15 }}>
                   <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={true} style={{ width: '100%' }}>
                     {selectedProduct.images.map((img, index) => (
-                      <View key={index} style={{ width: Dimensions.get('window').width - 80 }}>
+                      <View key={index} style={{ width: Math.min(Dimensions.get('window').width - 80, 480) }}>
                         <Image source={{ uri: img }} style={[styles.modalImage, { marginBottom: 0 }]} resizeMode="contain" />
                       </View>
                     ))}
@@ -464,7 +464,7 @@ const getStyles = (colors) => StyleSheet.create({
   cartBadgeText: { color: '#fff', fontSize: 10, fontWeight: 'bold' },
 
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  modalContent: { backgroundColor: colors.surface, padding: 20, borderRadius: 12, width: '100%', position: 'relative' },
+  modalContent: { backgroundColor: colors.surface, padding: 20, borderRadius: 12, width: '100%', maxWidth: 520, maxHeight: '90%', position: 'relative' },
   closeModalBtn: { position: 'absolute', top: 10, right: 10, zIndex: 10, padding: 5 },
   modalImage: { width: '100%', height: 200, borderRadius: 8, marginBottom: 15 },
   modalTitle: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 5 },

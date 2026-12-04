@@ -214,17 +214,9 @@ const ElderHomeSearch = ({ navigation }) => {
           {item.facilities || 'Dedicated elder care facility with full-time boarding, dining, doctor visits and caregiver support.'}
         </Text>
 
-        <View style={styles.cardActionsRow}>
+        <View style={styles.cardActionsWrap}>
           <TouchableOpacity 
-            style={styles.seeOnMapBtn}
-            onPress={() => handleSeeOnMap(item)}
-          >
-            <Ionicons name="map-outline" size={15} color={colors.primary} />
-            <Text style={styles.seeOnMapBtnText}>Map</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity 
-            style={[styles.viewProfileBtn, { flex: 1 }]}
+            style={styles.viewProfileBtn}
             onPress={() => navigation.navigate('ElderHomeDetail', { 
               id: item.id || item.userId, 
               elderHomeId: item.id || item.userId, 
@@ -232,16 +224,26 @@ const ElderHomeSearch = ({ navigation }) => {
             })}
           >
             <Ionicons name="eye-outline" size={16} color={colors.roles.CAREGIVER.primary} />
-            <Text style={styles.viewProfileBtnText}>View Posts & Details</Text>
+            <Text style={styles.viewProfileBtnText} numberOfLines={1}>View Posts & Details</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity 
-            style={styles.contactBtn}
-            onPress={() => phone ? Linking.openURL(`tel:${phone}`) : Alert.alert('Notice', 'No phone number available.')}
-          >
-            <Ionicons name="call" size={15} color="#ffffff" />
-            <Text style={styles.contactBtnText}>Call</Text>
-          </TouchableOpacity>
+          <View style={styles.cardActionsRow}>
+            <TouchableOpacity 
+              style={styles.seeOnMapBtn}
+              onPress={() => handleSeeOnMap(item)}
+            >
+              <Ionicons name="map-outline" size={15} color={colors.primary} />
+              <Text style={styles.seeOnMapBtnText} numberOfLines={1}>View on Map</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={styles.contactBtn}
+              onPress={() => phone ? Linking.openURL(`tel:${phone}`) : Alert.alert('Notice', 'No phone number available.')}
+            >
+              <Ionicons name="call" size={15} color="#ffffff" />
+              <Text style={styles.contactBtnText} numberOfLines={1}>Call</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </TouchableOpacity>
     );
@@ -414,50 +416,57 @@ const getStyles = (colors) => StyleSheet.create({
   featureChipsRow: { flexDirection: 'row', gap: 6, marginBottom: 10, flexWrap: 'wrap' },
   featureChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceLight || colors.background, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, gap: 4, borderWidth: 1, borderColor: colors.border },
   featureChipText: { fontSize: 11, fontWeight: '600', color: colors.text },
+  cardActionsWrap: {
+    width: '100%',
+    gap: 8,
+    marginTop: 4,
+  },
   cardActionsRow: { 
     flexDirection: 'row', 
     gap: 10,
-    justifyContent: Platform.OS === 'web' ? 'flex-end' : 'stretch',
-    maxWidth: Platform.OS === 'web' ? 520 : undefined,
-    alignSelf: Platform.OS === 'web' ? 'flex-end' : 'auto',
+    width: '100%',
   },
   viewProfileBtn: { 
-    flex: Platform.OS === 'web' ? undefined : 1.2, 
-    minWidth: Platform.OS === 'web' ? 180 : undefined,
+    width: '100%',
     flexDirection: 'row', 
     alignItems: 'center', 
     justifyContent: 'center', 
     borderWidth: 1.5, 
     borderColor: colors.roles.CAREGIVER.primary, 
     paddingVertical: 10, 
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     borderRadius: SIZES.radius, 
     gap: 6,
+    minHeight: 40,
     cursor: Platform.OS === 'web' ? 'pointer' : 'auto',
   },
   viewProfileBtnText: { color: colors.roles.CAREGIVER.primary, fontSize: 13, fontWeight: 'bold' },
   contactBtn: { 
-    flex: Platform.OS === 'web' ? undefined : 1, 
-    minWidth: Platform.OS === 'web' ? 140 : undefined,
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row', 
     alignItems: 'center', 
     justifyContent: 'center', 
     backgroundColor: colors.roles.CAREGIVER.primary, 
     paddingVertical: 10, 
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     borderRadius: SIZES.radius, 
     gap: 6,
+    minHeight: 40,
     cursor: Platform.OS === 'web' ? 'pointer' : 'auto',
   },
   contactBtnText: { color: '#ffffff', fontSize: 13, fontWeight: 'bold' },
   seeOnMapBtn: { 
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row', 
     alignItems: 'center', 
     justifyContent: 'center', 
     borderWidth: 1.5, 
     borderColor: colors.primary, 
     paddingHorizontal: 12, 
-    paddingVertical: 10, 
+    paddingVertical: 10,
+    minHeight: 40, 
     borderRadius: SIZES.radius, 
     gap: 4,
     backgroundColor: colors.surfaceLight || colors.background,

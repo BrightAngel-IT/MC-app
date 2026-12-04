@@ -215,6 +215,7 @@ const VendorDashboard = ({ navigation }) => {
   };
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
     <ScrollView 
       style={styles.container} 
       contentContainerStyle={{ paddingBottom: 110 }}
@@ -630,9 +631,11 @@ const VendorDashboard = ({ navigation }) => {
         </View>
       </Modal>
 
-      {/* Floating AI Assistant */}
-      <FloatingChatbotButton bottomOffset={24} />
     </ScrollView>
+
+      {/* Floating AI Assistant (Fixed over screen, outside ScrollView) */}
+      <FloatingChatbotButton bottomOffset={24} />
+    </View>
   );
 };
 
