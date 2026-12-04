@@ -138,7 +138,8 @@ exports.completeAppointment = async (req, res) => {
         }
 
         if (appointment.status !== "COMPLETED") {
-            const totalFee = Number(appointment.totalAmount) || 0;
+            const roundMoney = (v) => Math.round((Number(v) || 0) * 100) / 100;
+            const totalFee = roundMoney(appointment.totalAmount);
             const initialMethod = appointment.paymentMethod || "CASH";
             const finalMethod = selectedMethod || initialMethod;
             const wasSwitched = selectedMethod && selectedMethod !== appointment.paymentMethod;
@@ -154,54 +155,44 @@ exports.completeAppointment = async (req, res) => {
                 }
             } catch (setErr) {}
 
-            const commissionAmount = totalFee * (commissionPercent / 100);
-            const professionalIncome = totalFee - commissionAmount;
+            const commissionAmount = roundMoney(totalFee * (commissionPercent / 100));
+            const professionalIncome = roundMoney(totalFee - commissionAmount);
 
-            let walletChange = 0;
-            let transactionType = 'CREDIT';
-            let description = '';
+            await prisma.$transaction(async (tx) => {
+                const freshApt = await tx.appointment.findUnique({ where: { id } });
+                if (!freshApt || freshApt.status === "COMPLETED") return;
 
-            if (finalMethod === "CARD") {
-                // For CARD payment: If patient already paid online earlier, credit now.
-                // Otherwise, leave paymentStatus as PENDING. Patient will have 'Pay Now' unlocked to complete card payment.
-                if (appointment.paymentStatus === "PAID") {
-                    walletChange = professionalIncome;
-                    transactionType = "CREDIT";
-                    description = `Card Payment Cleared${switchNote} (Total: Rs. ${totalFee}, Platform Fee: Rs. ${commissionAmount}, Your Share: +Rs. ${professionalIncome})`;
+                const existingWalletTx = await tx.walletTransaction.findFirst({
+                    where: { appointmentId: appointment.id }
+                });
 
-                    const currentBalance = Number(appointment.professional.walletBalance) || 0;
-                    const newBalance = currentBalance + walletChange;
+                if (finalMethod === "CARD") {
+                    // For CARD payment: If patient already paid online earlier AND no wallet tx exists yet, credit now.
+                    // If a wallet tx already exists (from PayHere webhook or verifyAppointmentPayment), NEVER double-credit!
+                    if (freshApt.paymentStatus === "PAID" && !existingWalletTx && totalFee > 0) {
+                        const freshProf = await tx.professionalProfile.findUnique({ where: { id: appointment.professional.id } });
+                        const currentBalance = roundMoney(freshProf?.walletBalance || 0);
+                        const newBalance = roundMoney(currentBalance + professionalIncome);
 
-                    await prisma.$transaction([
-                        prisma.professionalProfile.update({
+                        await tx.professionalProfile.update({
                             where: { id: appointment.professional.id },
                             data: { walletBalance: newBalance }
-                        }),
-                        prisma.walletTransaction.create({
+                        });
+                        await tx.walletTransaction.create({
                             data: {
                                 professionalId: appointment.professional.id,
                                 appointmentId: appointment.id,
-                                amount: walletChange,
-                                type: transactionType,
-                                paymentMethod: finalMethod,
+                                amount: professionalIncome,
+                                type: "CREDIT",
+                                paymentMethod: "CARD",
                                 totalFee: totalFee,
                                 commissionAmount: commissionAmount,
-                                description: description,
+                                description: `Card Payment Cleared${switchNote} (Total: Rs. ${totalFee.toFixed(2)}, Platform Fee: Rs. ${commissionAmount.toFixed(2)}, Your Share: +Rs. ${professionalIncome.toFixed(2)})`,
                                 balanceAfter: newBalance
                             }
-                        }),
-                        prisma.appointment.update({
-                            where: { id },
-                            data: {
-                                status: "COMPLETED",
-                                paymentMethod: "CARD",
-                                completedAt: new Date()
-                            }
-                        })
-                    ]);
-                } else {
-                    // Patient will pay online now that appointment is COMPLETED
-                    await prisma.appointment.update({
+                        });
+                    }
+                    await tx.appointment.update({
                         where: { id },
                         data: {
                             status: "COMPLETED",
@@ -209,35 +200,33 @@ exports.completeAppointment = async (req, res) => {
                             completedAt: new Date()
                         }
                     });
-                }
-            } else {
-                // Cash payment -> Collected by doctor on visit, company commission is debited (-)
-                walletChange = -commissionAmount;
-                transactionType = "DEBIT";
-                description = `Cash Collected by Doctor${switchNote} (Total: Rs. ${totalFee}, Platform Fee Due: -Rs. ${commissionAmount})`;
+                } else {
+                    // Cash payment -> Collected by doctor on visit, company commission is debited (-)
+                    if (!existingWalletTx && totalFee > 0) {
+                        const walletChange = roundMoney(-commissionAmount);
+                        const freshProf = await tx.professionalProfile.findUnique({ where: { id: appointment.professional.id } });
+                        const currentBalance = roundMoney(freshProf?.walletBalance || 0);
+                        const newBalance = roundMoney(currentBalance + walletChange);
 
-                const currentBalance = Number(appointment.professional.walletBalance) || 0;
-                const newBalance = currentBalance + walletChange;
-
-                await prisma.$transaction([
-                    prisma.professionalProfile.update({
-                        where: { id: appointment.professional.id },
-                        data: { walletBalance: newBalance }
-                    }),
-                    prisma.walletTransaction.create({
-                        data: {
-                            professionalId: appointment.professional.id,
-                            appointmentId: appointment.id,
-                            amount: walletChange,
-                            type: transactionType,
-                            paymentMethod: "CASH",
-                            totalFee: totalFee,
-                            commissionAmount: commissionAmount,
-                            description: description,
-                            balanceAfter: newBalance
-                        }
-                    }),
-                    prisma.appointment.update({
+                        await tx.professionalProfile.update({
+                            where: { id: appointment.professional.id },
+                            data: { walletBalance: newBalance }
+                        });
+                        await tx.walletTransaction.create({
+                            data: {
+                                professionalId: appointment.professional.id,
+                                appointmentId: appointment.id,
+                                amount: walletChange,
+                                type: "DEBIT",
+                                paymentMethod: "CASH",
+                                totalFee: totalFee,
+                                commissionAmount: commissionAmount,
+                                description: `Cash Collected by Doctor${switchNote} (Total: Rs. ${totalFee.toFixed(2)}, Platform Fee Due: -Rs. ${commissionAmount.toFixed(2)})`,
+                                balanceAfter: newBalance
+                            }
+                        });
+                    }
+                    await tx.appointment.update({
                         where: { id },
                         data: {
                             status: "COMPLETED",
@@ -245,9 +234,9 @@ exports.completeAppointment = async (req, res) => {
                             paymentStatus: "PAID",
                             completedAt: new Date()
                         }
-                    })
-                ]);
-            }
+                    });
+                }
+            });
         }
 
         try {
@@ -498,9 +487,17 @@ exports.completeSOS = async (req, res) => {
             return res.status(404).json({ message: "SOS record not found" });
         }
 
-        const fee = Number(totalAmount) || Number(existing.paramedic?.bookingFee) || 0;
+        if (existing.status === 'COMPLETED') {
+            return res.status(200).json({
+                message: "SOS already completed",
+                sos: existing
+            });
+        }
+
+        const roundMoney = (v) => Math.round((Number(v) || 0) * 100) / 100;
+        const fee = roundMoney(Number(totalAmount) || Number(existing.paramedic?.bookingFee) || 0);
         const method = (paymentMethod || 'CASH').toUpperCase();
-        const paymentStatus = method === 'CASH' ? 'PAID' : 'PAID'; // Marked as paid on ride completion
+        const paymentStatus = 'PAID';
 
         // Update SOS Record
         const sos = await prisma.emergencySOS.update({
@@ -552,38 +549,37 @@ exports.completeSOS = async (req, res) => {
                     }
                 } catch (setErr) {}
 
-                const commissionAmount = fee * (commissionPercent / 100);
-                const paramedicIncome = fee - commissionAmount;
+                const commissionAmount = roundMoney(fee * (commissionPercent / 100));
+                const paramedicIncome = roundMoney(fee - commissionAmount);
 
-                const prof = await prisma.professionalProfile.findUnique({
-                    where: { id: sos.paramedicId }
-                });
+                await prisma.$transaction(async (tx) => {
+                    const prof = await tx.professionalProfile.findUnique({
+                        where: { id: sos.paramedicId }
+                    });
+                    if (!prof) return;
 
-                if (prof) {
                     let walletChange = 0;
                     let transactionType = 'CREDIT';
                     let description = '';
 
                     if (method === 'CARD') {
-                        // Card: Full payment went to platform, credit driver's net share
                         walletChange = paramedicIncome;
                         transactionType = 'CREDIT';
                         description = `Emergency SOS Card Payment (Total: Rs. ${fee.toFixed(2)}, Platform Fee: Rs. ${commissionAmount.toFixed(2)}, Earned: +Rs. ${paramedicIncome.toFixed(2)})`;
                     } else {
-                        // Cash: Patient paid driver full cash in hand, debit platform commission from driver's wallet
-                        walletChange = -commissionAmount;
+                        walletChange = roundMoney(-commissionAmount);
                         transactionType = 'DEBIT';
                         description = `Emergency SOS Cash Payment Commission (Total Collected: Rs. ${fee.toFixed(2)}, Platform Fee Deducted: -Rs. ${commissionAmount.toFixed(2)})`;
                     }
 
-                    const newBalance = (prof.walletBalance || 0) + walletChange;
+                    const newBalance = roundMoney((prof.walletBalance || 0) + walletChange);
 
-                    await prisma.professionalProfile.update({
+                    await tx.professionalProfile.update({
                         where: { id: prof.id },
                         data: { walletBalance: newBalance }
                     });
 
-                    await prisma.walletTransaction.create({
+                    await tx.walletTransaction.create({
                         data: {
                             professionalId: prof.id,
                             amount: walletChange,
@@ -595,7 +591,7 @@ exports.completeSOS = async (req, res) => {
                             balanceAfter: newBalance
                         }
                     });
-                }
+                });
             } catch (walletErr) {
                 console.error("SOS Wallet transaction error:", walletErr.message);
             }

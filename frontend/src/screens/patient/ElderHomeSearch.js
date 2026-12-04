@@ -5,6 +5,7 @@ import { SIZES } from '../../styles/theme';
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import api from '../../api/axios';
 import CustomAlertModal from '../../components/CustomAlertModal';
+import InAppRouteMapModal from '../../components/InAppRouteMapModal';
 
 const ElderHomeSearch = ({ navigation }) => {
   const { colors } = useTheme();
@@ -20,16 +21,16 @@ const ElderHomeSearch = ({ navigation }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isBooking, setIsBooking] = useState(false);
   const [alertConfig, setAlertConfig] = useState({ visible: false, type: 'success', title: '', message: '' });
+  const [mapDestination, setMapDestination] = useState(null);
 
   const handleSeeOnMap = (home) => {
     if (home.locationLat && home.locationLng) {
-      const url = Platform.select({
-        ios: `maps:0,0?q=${home.locationLat},${home.locationLng}(${home.fullName || 'Elder Home'})`,
-        android: `geo:0,0?q=${home.locationLat},${home.locationLng}(${home.fullName || 'Elder Home'})`,
-        default: `https://www.google.com/maps/search/?api=1&query=${home.locationLat},${home.locationLng}`
-      });
-      Linking.openURL(url).catch(() => {
-        Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${home.locationLat},${home.locationLng}`);
+      setMapDestination({
+        lat: Number(home.locationLat),
+        lng: Number(home.locationLng),
+        label: home.fullName || 'Elder Home',
+        subtitle: home.specialization || 'Elder Care Facility',
+        address: home.address || home.workingHospital || '',
       });
     } else {
       Alert.alert('Location Notice', `${home.fullName || 'Elder Home'} has not pinned an exact map location yet. Address: ${home.address || home.workingHospital || 'Available on request'}`);
@@ -347,6 +348,13 @@ const ElderHomeSearch = ({ navigation }) => {
           </View>
         </View>
       </Modal>
+
+      <InAppRouteMapModal
+        visible={!!mapDestination}
+        onClose={() => setMapDestination(null)}
+        origin={patientLocation ? { lat: patientLocation.lat, lng: patientLocation.lng, label: 'Your Location' } : null}
+        destination={mapDestination}
+      />
 
       <CustomAlertModal 
         visible={alertConfig.visible}

@@ -1222,7 +1222,8 @@ exports.verifyAppointmentPayment = async (req, res) => {
             return res.status(200).json({ message: "Payment already recorded as PAID.", appointment });
         }
 
-        const totalFee = Number(appointment.totalAmount) || 0;
+        const roundMoney = (v) => Math.round((Number(v) || 0) * 100) / 100;
+        const totalFee = roundMoney(appointment.totalAmount);
         let commissionPercent = 30;
         try {
             const setting = await prisma.systemSetting.findUnique({
@@ -1233,25 +1234,31 @@ exports.verifyAppointmentPayment = async (req, res) => {
             }
         } catch (setErr) {}
 
-        const commissionAmount = totalFee * (commissionPercent / 100);
-        const professionalIncome = totalFee - commissionAmount;
+        const commissionAmount = roundMoney(totalFee * (commissionPercent / 100));
+        const professionalIncome = roundMoney(totalFee - commissionAmount);
 
-        const currentBalance = Number(appointment.professional.walletBalance) || 0;
-        const newBalance = currentBalance + professionalIncome;
+        const credited = await prisma.$transaction(async (tx) => {
+            const freshApt = await tx.appointment.findUnique({ where: { id: appointmentId } });
+            const existingTx = await tx.walletTransaction.findFirst({ where: { appointmentId } });
+            if (!freshApt || freshApt.paymentStatus === 'PAID' || existingTx) {
+                return false;
+            }
+            const freshProf = await tx.professionalProfile.findUnique({ where: { id: appointment.professional.id } });
+            const currentBalance = roundMoney(freshProf?.walletBalance || 0);
+            const newBalance = roundMoney(currentBalance + professionalIncome);
 
-        await prisma.$transaction([
-            prisma.appointment.update({
+            await tx.appointment.update({
                 where: { id: appointmentId },
                 data: {
                     paymentStatus: "PAID",
                     paymentMethod: "CARD"
                 }
-            }),
-            prisma.professionalProfile.update({
+            });
+            await tx.professionalProfile.update({
                 where: { id: appointment.professional.id },
                 data: { walletBalance: newBalance }
-            }),
-            prisma.walletTransaction.create({
+            });
+            await tx.walletTransaction.create({
                 data: {
                     professionalId: appointment.professional.id,
                     appointmentId: appointment.id,
@@ -1260,11 +1267,16 @@ exports.verifyAppointmentPayment = async (req, res) => {
                     paymentMethod: 'CARD',
                     totalFee: totalFee,
                     commissionAmount: commissionAmount,
-                    description: `Online Card Payment Cleared by Patient (Order #${order_id || 'N/A'}, Ref: ${payment_id || 'N/A'}, Your Share: +Rs. ${professionalIncome})`,
+                    description: `Online Card Payment Cleared by Patient (Order #${order_id || 'N/A'}, Ref: ${payment_id || 'N/A'}, Your Share: +Rs. ${professionalIncome.toFixed(2)})`,
                     balanceAfter: newBalance
                 }
-            })
-        ]);
+            });
+            return true;
+        });
+
+        if (!credited) {
+            return res.status(200).json({ message: "Payment already recorded as PAID.", paymentStatus: "PAID" });
+        }
 
         try {
             await notificationService.sendNotification(

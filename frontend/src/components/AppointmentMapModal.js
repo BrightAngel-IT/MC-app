@@ -1,45 +1,58 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, Platform, Linking, ScrollView } from 'react-native';
+import React, { useState, useEffect, useMemo } from 'react';
+import { View, Text, StyleSheet, Modal, TouchableOpacity, Platform, Linking, ScrollView, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/themeContext';
 import WebAppointmentMap from './WebAppointmentMap';
 import { WebView } from 'react-native-webview';
+import { fetchRoadRoute, getCurrentDeviceLocation } from '../utils/roadRouting';
 
-const buildNativeHtml = (doc, pat, name) => `
+const buildNativeHtml = (doc, pat, name, routeCoords, roadInfo) => {
+  const safeCoords = JSON.stringify(Array.isArray(routeCoords) ? routeCoords : []);
+  const safeDist = JSON.stringify(roadInfo?.distanceKm ?? null);
+  const safeDur = JSON.stringify(roadInfo?.durationMins ?? null);
+
+  return `
 <!DOCTYPE html><html><head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>body,html,#map{margin:0;padding:0;height:100%;width:100%;}</style>
+<style>body,html,#map{margin:0;padding:0;height:100%;width:100%;font-family:-apple-system,sans-serif;}</style>
 </head><body><div id="map"></div>
 <script>
   var pat = [${pat.lat}, ${pat.lng}];
   var doc = ${doc ? `[${doc.lat}, ${doc.lng}]` : 'null'};
-  var map = L.map('map').setView(pat, 13);
+  var routeCoords = ${safeCoords};
+  var routeDist = ${safeDist};
+  var routeDur = ${safeDur};
+
+  var map = L.map('map').setView(pat, 14);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-  function dot(c) { return L.divIcon({ className: '', html: '<div style="background:' + c + ';width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>', iconAnchor: [9, 9] }); }
-  L.marker(pat, { icon: dot('#EF4444') }).addTo(map).bindPopup(${JSON.stringify(name)});
-  
-  if (doc) {
-    L.marker(doc, { icon: dot('#2563EB') }).addTo(map).bindPopup('Doctor Location');
-    
-    // Fetch road driving route via OSRM
-    var osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + doc[1] + ',' + doc[0] + ';' + pat[1] + ',' + pat[0] + '?overview=full&geometries=geojson';
-    fetch(osrmUrl).then(function(res) { return res.json(); }).then(function(data) {
-      if (data.routes && data.routes.length > 0) {
-        var coords = data.routes[0].geometry.coordinates.map(function(c) { return [c[1], c[0]]; });
-        var poly = L.polyline(coords, { color: '#2563EB', weight: 5, opacity: 0.9 }).addTo(map);
-        map.fitBounds(poly.getBounds(), { padding: [30, 30] });
-      } else {
-        var direct = L.polyline([doc, pat], { color: '#2563EB', weight: 4, dashArray: '8,8' }).addTo(map);
-        map.fitBounds([doc, pat], { padding: [30, 30] });
-      }
-    }).catch(function() {
-      var direct = L.polyline([doc, pat], { color: '#2563EB', weight: 4, dashArray: '8,8' }).addTo(map);
-      map.fitBounds([doc, pat], { padding: [30, 30] });
+  function badge(c, t) {
+    return L.divIcon({
+      className: '',
+      html: '<div style="background:' + c + ';width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:bold;">' + t + '</div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
     });
   }
+  L.marker(pat, { icon: badge('#EF4444', 'B') }).addTo(map).bindPopup('<b>' + ${JSON.stringify(name)} + '</b>').openPopup();
+
+  if (doc) {
+    L.marker(doc, { icon: badge('#10B981', 'A') }).addTo(map).bindPopup('<b>Doctor Location</b>');
+  }
+
+  if (routeCoords && routeCoords.length >= 2) {
+    L.polyline(routeCoords, { color: '#FFFFFF', weight: 9, opacity: 0.9, lineJoin: 'round', lineCap: 'round' }).addTo(map);
+    var poly = L.polyline(routeCoords, { color: '#2563EB', weight: 5.5, opacity: 0.95, lineJoin: 'round', lineCap: 'round' }).addTo(map);
+    if (routeDist !== null) {
+      poly.bindPopup('<b>Road Route</b><br/>' + routeDist + ' km &bull; ~' + routeDur + ' mins');
+    }
+    map.fitBounds(poly.getBounds(), { padding: [40, 40], maxZoom: 16 });
+  } else if (doc) {
+    map.fitBounds([doc, pat], { padding: [50, 50], maxZoom: 15 });
+  }
 </script></body></html>`;
+};
 
 const AppointmentMapModal = ({
   visible,
@@ -52,41 +65,70 @@ const AppointmentMapModal = ({
 }) => {
   const { colors } = useTheme();
 
-  const [roadInfo, setRoadInfo] = useState({ distanceKm: null, durationMins: null });
+  const [roadInfo, setRoadInfo] = useState({ distanceKm: null, durationMins: null, coords: null });
+  const [loadingRoad, setLoadingRoad] = useState(false);
+  const [liveDocLocation, setLiveDocLocation] = useState(null);
+
+  const docLat = doctorProfile?.locationLat ?? liveDocLocation?.lat;
+  const docLng = doctorProfile?.locationLng ?? liveDocLocation?.lng;
+  const patLat = appointment?.locationLat;
+  const patLng = appointment?.locationLng;
+  const patientName = appointment?.patient?.user?.fullName || 'Patient';
+  const patientAddress = appointment?.patient?.address;
+
+  // Real Road Driving Route & Distance via Dual-Server OSRM (with live GPS fallback if profile location missing)
+  useEffect(() => {
+    let active = true;
+    if (!visible || !patLat || !patLng) {
+      setRoadInfo({ distanceKm: null, durationMins: null, coords: null });
+      return;
+    }
+
+    const loadRoad = async () => {
+      setLoadingRoad(true);
+      try {
+        let origin = doctorProfile?.locationLat && doctorProfile?.locationLng
+          ? { lat: Number(doctorProfile.locationLat), lng: Number(doctorProfile.locationLng) }
+          : null;
+
+        if (!origin) {
+          origin = await getCurrentDeviceLocation();
+          if (active && origin) setLiveDocLocation(origin);
+        }
+
+        if (origin) {
+          const road = await fetchRoadRoute(origin, { lat: Number(patLat), lng: Number(patLng) });
+          if (active && road) {
+            setRoadInfo({
+              distanceKm: road.distanceKm.toFixed(1),
+              durationMins: road.durationMins,
+              coords: road.coords,
+            });
+          }
+        }
+      } catch (e) {
+        console.log('Road routing error:', e.message);
+      } finally {
+        if (active) setLoadingRoad(false);
+      }
+    };
+
+    loadRoad();
+    return () => { active = false; };
+  }, [visible, doctorProfile?.locationLat, doctorProfile?.locationLng, patLat, patLng]);
+
+  const nativeHtml = useMemo(() => {
+    if (!visible || !patLat || !patLng || Platform.OS === 'web') return '';
+    return buildNativeHtml(
+      docLat && docLng ? { lat: docLat, lng: docLng } : null,
+      { lat: patLat, lng: patLng },
+      patientName,
+      roadInfo.coords,
+      roadInfo
+    );
+  }, [visible, docLat, docLng, patLat, patLng, patientName, roadInfo]);
 
   if (!appointment) return null;
-
-  const docLat = doctorProfile?.locationLat;
-  const docLng = doctorProfile?.locationLng;
-  const patLat = appointment.locationLat;
-  const patLng = appointment.locationLng;
-  const patientName = appointment.patient?.user?.fullName || 'Patient';
-  const patientAddress = appointment.patient?.address;
-
-  // Real Road Driving Distance calculation via OSRM
-  useEffect(() => {
-    if (visible && docLat && docLng && patLat && patLng) {
-      const fetchDrivingRoute = async () => {
-        try {
-          const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${docLng},${docLat};${patLng},${patLat}?overview=false`;
-          const res = await fetch(osrmUrl);
-          if (res.ok) {
-            const data = await res.json();
-            if (data.routes && data.routes.length > 0) {
-              const r = data.routes[0];
-              setRoadInfo({
-                distanceKm: (r.distance / 1000).toFixed(1),
-                durationMins: Math.round(r.duration / 60)
-              });
-            }
-          }
-        } catch (e) {
-          console.log('OSRM modal fetch error:', e.message);
-        }
-      };
-      fetchDrivingRoute();
-    }
-  }, [visible, docLat, docLng, patLat, patLng]);
 
   const handleOpenGoogleMaps = () => {
     let url = '';
@@ -201,31 +243,37 @@ const AppointmentMapModal = ({
             {/* Map Container with Real Road Driving Path */}
             {hasCoordinates ? (
               <View style={styles.mapWrapper}>
+                {loadingRoad && (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6, backgroundColor: '#EFF6FF' }}>
+                    <ActivityIndicator size="small" color="#2563EB" />
+                    <Text style={{ fontSize: 11.5, color: '#1D4ED8', fontWeight: '600' }}>Loading real road directions...</Text>
+                  </View>
+                )}
                 {Platform.OS === 'web' ? (
                   <WebAppointmentMap
                     docLocation={docLat && docLng ? { lat: docLat, lng: docLng } : null}
                     patientLocation={{ lat: patLat, lng: patLng }}
+                    originLabel="Doctor Location"
                     patientName={patientName}
+                    routeCoords={roadInfo.coords}
+                    routeInfo={roadInfo}
                   />
                 ) : (
                   <WebView
+                    key={`${docLat || 'none'}-${roadInfo.coords?.length || 0}`}
                     style={styles.nativeMap}
                     originWhitelist={['*']}
                     javaScriptEnabled
                     domStorageEnabled
                     nestedScrollEnabled
-                    source={{ html: buildNativeHtml(
-                      docLat && docLng ? { lat: docLat, lng: docLng } : null,
-                      { lat: patLat, lng: patLng },
-                      patientName
-                    ) }}
+                    source={{ html: nativeHtml }}
                   />
                 )}
 
                 {/* Map Legend */}
                 <View style={[styles.mapLegend, { backgroundColor: colors.surface }]}>
                   <View style={styles.legendItem}>
-                    <View style={[styles.legendDot, { backgroundColor: '#2563EB' }]} />
+                    <View style={[styles.legendDot, { backgroundColor: '#10B981' }]} />
                     <Text style={[styles.legendText, { color: colors.textLight }]}>Doctor Spot</Text>
                   </View>
                   <View style={styles.legendItem}>

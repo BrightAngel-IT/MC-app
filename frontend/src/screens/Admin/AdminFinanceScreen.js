@@ -10,7 +10,8 @@ import {
   FlatList, 
   Platform,
   Dimensions,
-  Modal
+  Modal,
+  Alert
 } from 'react-native';
 import { MaterialCommunityIcons, Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { useTheme } from '../../context/themeContext';
@@ -71,9 +72,15 @@ const AdminFinanceScreen = ({ navigation }) => {
         adminNote: action === 'APPROVE' ? 'Approved & transferred via bank' : 'Rejected by Admin'
       });
 
+      const msg = res.data?.message || (action === 'APPROVE' ? 'Payout approved and wallet updated!' : 'Payout rejected.');
+      if (Platform.OS === 'web') window.alert(msg);
+      else Alert.alert(action === 'APPROVE' ? 'Payout Approved ✅' : 'Payout Rejected', msg);
       fetchLedger();
     } catch (err) {
-      console.error('Error processing payout:', err);
+      const errMsg = err.response?.data?.message || 'Failed to process payout request.';
+      console.error('Error processing payout:', errMsg);
+      if (Platform.OS === 'web') window.alert(`Error: ${errMsg}`);
+      else Alert.alert('Payout Error', errMsg);
     } finally {
       setProcessingPayoutId(null);
     }
@@ -143,10 +150,26 @@ const AdminFinanceScreen = ({ navigation }) => {
             <View style={[styles.kpiCard, { backgroundColor: colors.isDark ? '#0f172a' : '#1e293b' }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={styles.kpiLabel}>TOTAL COMMISSION EARNED</Text>
-                <Ionicons name="shield-checkmark" size={20} color="#10b981" />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                  <View style={{
+                    backgroundColor: summary.allWalletsBalanced !== false ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.25)',
+                    paddingHorizontal: 7,
+                    paddingVertical: 2,
+                    borderRadius: 10,
+                  }}>
+                    <Text style={{ fontSize: 9.5, fontWeight: 'bold', color: summary.allWalletsBalanced !== false ? '#6ee7b7' : '#fde68a' }}>
+                      {summary.allWalletsBalanced !== false ? '✓ Ledger Balanced' : '⚠ Check Wallets'}
+                    </Text>
+                  </View>
+                  <Ionicons name="shield-checkmark" size={20} color="#10b981" />
+                </View>
               </View>
-              <Text style={styles.kpiValue}>Rs. {Number(summary.totalPlatformCommissionEarned || 0).toFixed(2)}</Text>
-              <Text style={styles.kpiDesc}>Platform revenue from card & cash bookings</Text>
+              <Text style={styles.kpiValue}>
+                Rs. {Number(summary.totalCompanyCommission ?? summary.totalPlatformCommissionEarned ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </Text>
+              <Text style={styles.kpiDesc}>
+                Platform revenue across {summary.totalTransactionsCount || transactions.length} ledger transactions (Gross Volume: Rs. {Number(summary.totalGrossBookingVolume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+              </Text>
             </View>
 
             {/* Split Row: Due From Doctors vs Payable to Doctors */}
@@ -157,7 +180,9 @@ const AdminFinanceScreen = ({ navigation }) => {
                   <Text style={styles.kpiLabelSmall}>DUE FROM DOCTORS</Text>
                   <Ionicons name="arrow-down-circle" size={18} color="#fca5a5" />
                 </View>
-                <Text style={styles.kpiValueSmall}>Rs. {Number(summary.totalDebitsReceivable || 0).toFixed(2)}</Text>
+                <Text style={styles.kpiValueSmall}>
+                  Rs. {Number(summary.totalDebitsDue ?? summary.totalDebitsReceivable ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </Text>
                 <Text style={styles.kpiDescSmall}>Cash commission doctors owe to Company</Text>
               </View>
 
@@ -167,8 +192,26 @@ const AdminFinanceScreen = ({ navigation }) => {
                   <Text style={styles.kpiLabelSmall}>PAYABLE TO DOCTORS</Text>
                   <Ionicons name="arrow-up-circle" size={18} color="#6ee7b7" />
                 </View>
-                <Text style={styles.kpiValueSmall}>Rs. {Number(summary.totalCreditsPayable || 0).toFixed(2)}</Text>
-                <Text style={styles.kpiDescSmall}>Doctor net earnings collected via Card</Text>
+                <Text style={styles.kpiValueSmall}>
+                  Rs. {Number(summary.totalCreditsPayable || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </Text>
+                <Text style={styles.kpiDescSmall}>Doctor net earnings available for payout</Text>
+              </View>
+            </View>
+
+            {/* Secondary Row: Settled Dues & Bank Payouts Paid */}
+            <View style={styles.kpiRow}>
+              <View style={[styles.kpiCardHalf, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]}>
+                <Text style={[styles.kpiLabelSmall, { color: colors.textLight }]}>DUES SETTLED (PAYHERE)</Text>
+                <Text style={[styles.kpiValueSmall, { color: '#0891b2' }]}>
+                  Rs. {Number(summary.totalDueSettledByDoctors || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </Text>
+              </View>
+              <View style={[styles.kpiCardHalf, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]}>
+                <Text style={[styles.kpiLabelSmall, { color: colors.textLight }]}>BANK PAYOUTS PAID</Text>
+                <Text style={[styles.kpiValueSmall, { color: '#7c3aed' }]}>
+                  Rs. {Number(summary.totalPayoutsTransferred || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </Text>
               </View>
             </View>
           </View>
@@ -245,14 +288,14 @@ const AdminFinanceScreen = ({ navigation }) => {
 
                 <View style={{ width: 1, backgroundColor: colors.border, marginHorizontal: 8, height: 26 }} />
 
-                {['ALL', 'CASH', 'CARD'].map((method) => (
+                {['ALL', 'CASH', 'CARD', 'BANK_TRANSFER'].map((method) => (
                   <TouchableOpacity
                     key={method}
                     style={[styles.filterChip, filterMethod === method && styles.activeFilterChip]}
                     onPress={() => setFilterMethod(method)}
                   >
                     <Text style={[styles.filterChipText, filterMethod === method && styles.activeFilterChipText]}>
-                      {method === 'ALL' ? 'All Methods' : method === 'CARD' ? '💳 Card' : '💵 Cash'}
+                      {method === 'ALL' ? 'All Methods' : method === 'CARD' ? '💳 Card' : method === 'BANK_TRANSFER' ? '🏦 Payout' : '💵 Cash'}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -269,24 +312,31 @@ const AdminFinanceScreen = ({ navigation }) => {
             ) : (
               transactions.map((tx) => {
                 const isCredit = tx.type === 'CREDIT';
+                const isBankPayout = tx.paymentMethod === 'BANK_TRANSFER';
+                const isDueSettlement = isCredit && Number(tx.commissionAmount || 0) === 0 && (tx.description || '').toLowerCase().includes('settlement');
                 const isCard = tx.paymentMethod === 'CARD';
+
+                const badgeBg = isBankPayout ? '#f3e8ff' : isDueSettlement ? '#ecfeff' : isCard ? '#eff6ff' : '#fef3c7';
+                const badgeColor = isBankPayout ? '#7e22ce' : isDueSettlement ? '#0e7490' : isCard ? '#1d4ed8' : '#92400e';
+                const badgeLabel = isBankPayout ? 'BANK PAYOUT' : isDueSettlement ? 'DUE SETTLED' : tx.paymentMethod;
+                const txSubLabel = isBankPayout
+                  ? 'DEBIT (Bank Payout Paid)'
+                  : isDueSettlement
+                  ? 'CREDIT (Due Settled)'
+                  : isCredit
+                  ? 'CREDIT (Doctor Net Share)'
+                  : 'DEBIT (Company Comm)';
+
                 return (
                   <View key={tx.id} style={[styles.txCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                     <View style={styles.txTopRow}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, marginRight: 8 }}>
-                        <View style={[
-                          styles.methodBadge, 
-                          { backgroundColor: isCard ? '#eff6ff' : '#fef3c7' }
-                        ]}>
-                          <Text style={{ 
-                            fontSize: 10, 
-                            fontWeight: 'bold', 
-                            color: isCard ? '#1d4ed8' : '#92400e' 
-                          }}>
-                            {tx.paymentMethod}
+                        <View style={[styles.methodBadge, { backgroundColor: badgeBg }]}>
+                          <Text style={{ fontSize: 10, fontWeight: 'bold', color: badgeColor }}>
+                            {badgeLabel}
                           </Text>
                         </View>
-                        <View>
+                        <View style={{ flex: 1 }}>
                           <Text style={[styles.docName, { color: colors.text }]}>{tx.doctorName}</Text>
                           <Text style={{ fontSize: 11, color: colors.textLight }}>{formatDateTime(tx.createdAt)}</Text>
                         </View>
@@ -295,12 +345,12 @@ const AdminFinanceScreen = ({ navigation }) => {
                       <View style={{ alignItems: 'flex-end' }}>
                         <Text style={[
                           styles.txAmount, 
-                          { color: isCredit ? '#10b981' : '#ef4444' }
+                          { color: isCredit ? '#10b981' : isBankPayout ? '#7c3aed' : '#ef4444' }
                         ]}>
                           {isCredit ? `+Rs. ${Math.abs(tx.amount).toFixed(2)}` : `-Rs. ${Math.abs(tx.amount).toFixed(2)}`}
                         </Text>
-                        <Text style={{ fontSize: 10, fontWeight: 'bold', color: isCredit ? '#059669' : '#dc2626' }}>
-                          {isCredit ? 'CREDIT (Doctor Payable)' : 'DEBIT (Company Comm)'}
+                        <Text style={{ fontSize: 10, fontWeight: 'bold', color: isCredit ? '#059669' : isBankPayout ? '#7c3aed' : '#dc2626' }}>
+                          {txSubLabel}
                         </Text>
                       </View>
                     </View>
@@ -311,7 +361,7 @@ const AdminFinanceScreen = ({ navigation }) => {
 
                     <View style={[styles.txBottomGrid, { borderTopColor: colors.border }]}>
                       <View>
-                        <Text style={styles.gridLabel}>TOTAL APPT FEE</Text>
+                        <Text style={styles.gridLabel}>{isBankPayout ? 'PAYOUT AMOUNT' : isDueSettlement ? 'SETTLED AMOUNT' : 'TOTAL APPT FEE'}</Text>
                         <Text style={[styles.gridValue, { color: colors.text }]}>
                           Rs. {Number(tx.totalFee || 0).toFixed(2)}
                         </Text>
@@ -319,7 +369,7 @@ const AdminFinanceScreen = ({ navigation }) => {
 
                       <View>
                         <Text style={styles.gridLabel}>COMPANY COMM</Text>
-                        <Text style={[styles.gridValue, { color: '#ef4444' }]}>
+                        <Text style={[styles.gridValue, { color: Number(tx.commissionAmount || 0) > 0 ? '#ef4444' : colors.textLight }]}>
                           Rs. {Number(tx.commissionAmount || 0).toFixed(2)}
                         </Text>
                       </View>
@@ -328,9 +378,9 @@ const AdminFinanceScreen = ({ navigation }) => {
                         <Text style={styles.gridLabel}>BALANCE AFTER</Text>
                         <Text style={[
                           styles.gridValue, 
-                          { fontWeight: 'bold', color: (tx.balanceAfter || 0) >= 0 ? colors.primary : '#ef4444' }
+                          { fontWeight: 'bold', color: (tx.balanceAfter || 0) > 0 ? '#10b981' : (tx.balanceAfter || 0) < 0 ? '#ef4444' : colors.text }
                         ]}>
-                          Rs. {Number(tx.balanceAfter || 0).toFixed(2)}
+                          {(tx.balanceAfter || 0) < 0 ? `-Rs. ${Math.abs(Number(tx.balanceAfter)).toFixed(2)}` : `Rs. ${Number(tx.balanceAfter || 0).toFixed(2)}`}
                         </Text>
                       </View>
                     </View>
@@ -354,25 +404,26 @@ const AdminFinanceScreen = ({ navigation }) => {
             ) : (
               professionals.map((prof) => {
                 const bal = Number(prof.walletBalance || 0);
-                const isPositive = bal >= 0;
+                const isPositive = bal > 0;
+                const isNegative = bal < 0;
                 return (
                   <View key={prof.id} style={[styles.walletCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                     <View style={styles.walletCardHeader}>
                       <View style={{ flex: 1, marginRight: 8 }}>
-                        <Text style={[styles.walletDocName, { color: colors.text }]}>{prof.doctorName}</Text>
+                        <Text style={[styles.walletDocName, { color: colors.text }]}>{prof.doctorName || prof.name}</Text>
                         <Text style={{ fontSize: 12, color: colors.textLight }}>
-                          {prof.specialization || 'General Practitioner'} • {prof.phone || 'No phone'}
+                          {prof.specialization || prof.role || 'Healthcare Professional'} • {prof.phone || 'No phone'}
                         </Text>
                       </View>
                       <View style={[
                         styles.walletStatusBadge,
-                        { backgroundColor: isPositive ? '#ecfdf5' : '#fef2f2' }
+                        { backgroundColor: isPositive ? '#ecfdf5' : isNegative ? '#fef2f2' : '#f1f5f9' }
                       ]}>
                         <Text style={[
                           styles.walletStatusText,
-                          { color: isPositive ? '#065f46' : '#991b1b' }
+                          { color: isPositive ? '#065f46' : isNegative ? '#991b1b' : '#475569' }
                         ]}>
-                          {isPositive ? 'PAYABLE' : 'OWING COMM'}
+                          {isPositive ? 'PAYABLE' : isNegative ? 'OWING COMM' : 'SETTLED'}
                         </Text>
                       </View>
                     </View>
@@ -387,9 +438,9 @@ const AdminFinanceScreen = ({ navigation }) => {
                           fontSize: 18, 
                           fontWeight: 'bold', 
                           marginTop: 2,
-                          color: isPositive ? '#10b981' : '#ef4444' 
+                          color: isPositive ? '#10b981' : isNegative ? '#ef4444' : colors.text 
                         }}>
-                          {isPositive ? `+Rs. ${bal.toFixed(2)}` : `-Rs. ${Math.abs(bal).toFixed(2)}`}
+                          {isPositive ? `+Rs. ${bal.toFixed(2)}` : isNegative ? `-Rs. ${Math.abs(bal).toFixed(2)}` : `Rs. 0.00`}
                         </Text>
                       </View>
 

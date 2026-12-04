@@ -1,166 +1,169 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
+import { Platform, View, StyleSheet } from 'react-native';
 
-const WebAppointmentMap = ({ docLocation, patientLocation, patientName }) => {
-  if (Platform.OS !== 'web') return null;
-  const mapRef = useRef(null);
-  const leafletMap = useRef(null);
+const WebAppointmentMap = ({
+  docLocation,
+  patientLocation,
+  patientName,
+  originLabel = 'Origin',
+  routeCoords = null,
+  routeInfo = null,
+}) => {
+  const mapContainerRef = useRef(null);
+  const mapInstanceRef = useRef(null);
 
   useEffect(() => {
-    // Load Leaflet CSS
-    const linkId = 'leaflet-css';
-    if (!document.getElementById(linkId)) {
-      const link = document.createElement('link');
-      link.id = linkId;
-      link.rel = 'stylesheet';
-      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-      document.head.appendChild(link);
-    }
+    if (Platform.OS !== 'web') return;
 
-    const initMap = async () => {
-      if (!window.L || !mapRef.current) return;
+    const initMap = () => {
       const L = window.L;
+      if (!L || !mapContainerRef.current) return;
 
-      if (leafletMap.current) {
-        try {
-          leafletMap.current.remove();
-        } catch (e) {}
-        leafletMap.current = null;
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
       }
 
-      const hasDoc = docLocation && docLocation.lat && docLocation.lng;
-      const hasPat = patientLocation && patientLocation.lat && patientLocation.lng;
+      const patLat = Number(patientLocation?.lat);
+      const patLng = Number(patientLocation?.lng);
+      const docLat = Number(docLocation?.lat);
+      const docLng = Number(docLocation?.lng);
 
-      const centerLat = hasPat && hasDoc 
-        ? (docLocation.lat + patientLocation.lat) / 2 
-        : (hasPat ? patientLocation.lat : (hasDoc ? docLocation.lat : 6.9271));
-      const centerLng = hasPat && hasDoc 
-        ? (docLocation.lng + patientLocation.lng) / 2 
-        : (hasPat ? patientLocation.lng : (hasDoc ? docLocation.lng : 79.8612));
+      const hasPat = Number.isFinite(patLat) && Number.isFinite(patLng);
+      const hasDoc = Number.isFinite(docLat) && Number.isFinite(docLng);
 
-      leafletMap.current = L.map(mapRef.current).setView([centerLat, centerLng], 13);
+      const centerLat = hasPat ? patLat : (hasDoc ? docLat : 6.9271);
+      const centerLng = hasPat ? patLng : (hasDoc ? docLng : 79.8612);
+
+      const map = L.map(mapContainerRef.current, { zoomControl: true }).setView([centerLat, centerLng], 14);
+      mapInstanceRef.current = map;
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19,
-        attribution: '© OpenStreetMap contributors'
-      }).addTo(leafletMap.current);
+      }).addTo(map);
 
-      const bounds = [];
+      const boundsPoints = [];
 
-      // Custom doctor icon
+      const safeOrigin = String(originLabel || 'Origin').replace(/</g, '&lt;');
+      const safeDest = String(patientName || 'Destination').replace(/</g, '&lt;');
+
       if (hasDoc) {
         const docIcon = L.divIcon({
-          className: 'custom-doc-marker',
-          html: '<div style="background-color:#2563EB;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.3);font-size:18px;border:2px solid #fff;">🏥</div>',
-          iconSize: [34, 34],
-          iconAnchor: [17, 17]
+          html: `<div style="background:#10B981;width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:bold;">A</div>`,
+          className: '',
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
         });
-        L.marker([docLocation.lat, docLocation.lng], { icon: docIcon })
-          .addTo(leafletMap.current)
-          .bindPopup('<b>Doctor Location</b>');
-        bounds.push([docLocation.lat, docLocation.lng]);
+        L.marker([docLat, docLng], { icon: docIcon })
+          .addTo(map)
+          .bindPopup(`<b>${safeOrigin}</b>`);
+        boundsPoints.push([docLat, docLng]);
       }
 
-      // Custom patient icon
       if (hasPat) {
         const patIcon = L.divIcon({
-          className: 'custom-pat-marker',
-          html: '<div style="background-color:#EF4444;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.3);font-size:18px;border:2px solid #fff;">📍</div>',
-          iconSize: [34, 34],
-          iconAnchor: [17, 17]
+          html: `<div style="background:#EF4444;width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:bold;">B</div>`,
+          className: '',
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
         });
-        L.marker([patientLocation.lat, patientLocation.lng], { icon: patIcon })
-          .addTo(leafletMap.current)
-          .bindPopup(`<b>Patient Destination: ${patientName || 'Patient'}</b><br/>Visit Target`)
+        L.marker([patLat, patLng], { icon: patIcon })
+          .addTo(map)
+          .bindPopup(`<b>${safeDest}</b>`)
           .openPopup();
-        bounds.push([patientLocation.lat, patientLocation.lng]);
+        boundsPoints.push([patLat, patLng]);
       }
 
-      // Fetch Real Road Driving Geometry from OSRM
-      if (hasDoc && hasPat) {
-        let routeDrawn = false;
+      // Draw REAL road-following route polyline (Google Maps style blue line with crisp halo)
+      if (Array.isArray(routeCoords) && routeCoords.length >= 2) {
+        // Outer white halo for sharp contrast against road tiles
+        L.polyline(routeCoords, {
+          color: '#FFFFFF',
+          weight: 9,
+          opacity: 0.9,
+          lineJoin: 'round',
+          lineCap: 'round',
+        }).addTo(map);
+
+        const routeLine = L.polyline(routeCoords, {
+          color: '#2563EB',
+          weight: 5.5,
+          opacity: 0.95,
+          lineJoin: 'round',
+          lineCap: 'round',
+        }).addTo(map);
+
+        if (routeInfo?.distanceKm != null) {
+          routeLine.bindPopup(
+            `<b>🚗 Road Route</b><br/>Distance: ${routeInfo.distanceKm} km<br/>Est. Drive: ~${routeInfo.durationMins} mins`
+          );
+        }
+
+        map.fitBounds(routeLine.getBounds(), { padding: [45, 45], maxZoom: 16 });
+      } else if (boundsPoints.length === 2) {
+        map.fitBounds(boundsPoints, { padding: [55, 55], maxZoom: 15 });
+      }
+
+      setTimeout(() => {
         try {
-          const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${docLocation.lng},${docLocation.lat};${patientLocation.lng},${patientLocation.lat}?overview=full&geometries=geojson`;
-          const response = await fetch(osrmUrl);
-          if (response.ok) {
-            const data = await response.json();
-            if (data.routes && data.routes.length > 0) {
-              const route = data.routes[0];
-              const coords = route.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
-              
-              // Draw real road driving path
-              const roadPolyline = L.polyline(coords, {
-                color: '#2563EB',
-                weight: 5,
-                opacity: 0.9,
-                lineJoin: 'round'
-              }).addTo(leafletMap.current);
-
-              const roadDistKm = (route.distance / 1000).toFixed(1);
-              const driveMins = Math.round(route.duration / 60);
-              roadPolyline.bindPopup(`<b>🚗 Driving Route via Road</b><br/>Distance: ${roadDistKm} km<br/>Est. Drive Time: ~${driveMins} mins`);
-
-              leafletMap.current.fitBounds(roadPolyline.getBounds(), { padding: [40, 40] });
-              routeDrawn = true;
-            }
-          }
-        } catch (err) {
-          console.log('OSRM road route fetch error:', err.message);
-        }
-
-        // Fallback to straight dashed line if OSRM is unreachable
-        if (!routeDrawn) {
-          const directLine = L.polyline([
-            [docLocation.lat, docLocation.lng],
-            [patientLocation.lat, patientLocation.lng]
-          ], {
-            color: '#2563EB',
-            weight: 4,
-            dashArray: '8, 8',
-            opacity: 0.8
-          }).addTo(leafletMap.current);
-
-          if (bounds.length === 2) {
-            try {
-              leafletMap.current.fitBounds(bounds, { padding: [40, 40] });
-            } catch (e) {}
-          }
-        }
-      }
+          map.invalidateSize();
+        } catch (e) {}
+      }, 200);
     };
 
-    if (window.L) {
-      setTimeout(initMap, 100);
-    } else {
-      const scriptId = 'leaflet-js';
-      let script = document.getElementById(scriptId);
-      if (!script) {
-        script = document.createElement('script');
-        script.id = scriptId;
-        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-        script.async = true;
-        script.onload = () => setTimeout(initMap, 100);
-        document.body.appendChild(script);
-      } else {
-        script.addEventListener('load', () => setTimeout(initMap, 100));
+    if (!window.L) {
+      if (!document.getElementById('leaflet-css-link')) {
+        const link = document.createElement('link');
+        link.id = 'leaflet-css-link';
+        link.rel = 'stylesheet';
+        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(link);
       }
+      if (!document.getElementById('leaflet-js-script')) {
+        const script = document.createElement('script');
+        script.id = 'leaflet-js-script';
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.onload = initMap;
+        document.head.appendChild(script);
+      } else {
+        const checkInterval = setInterval(() => {
+          if (window.L) {
+            clearInterval(checkInterval);
+            initMap();
+          }
+        }, 120);
+        return () => clearInterval(checkInterval);
+      }
+    } else {
+      initMap();
     }
 
     return () => {
-      if (leafletMap.current) {
-        try {
-          leafletMap.current.remove();
-        } catch (e) {}
-        leafletMap.current = null;
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
       }
     };
-  }, [docLocation, patientLocation, patientName]);
+  }, [
+    docLocation?.lat,
+    docLocation?.lng,
+    patientLocation?.lat,
+    patientLocation?.lng,
+    patientName,
+    originLabel,
+    routeCoords,
+    routeInfo?.distanceKm,
+    routeInfo?.durationMins,
+  ]);
+
+  if (Platform.OS !== 'web') return null;
 
   return (
     <View style={styles.container}>
-      <div 
-        ref={mapRef} 
-        style={{ width: '100%', height: '100%', borderRadius: 12 }} 
+      <div
+        ref={mapContainerRef}
+        style={{ width: '100%', height: '100%', minHeight: 280, borderRadius: 12 }}
       />
     </View>
   );
@@ -170,6 +173,7 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     height: '100%',
+    minHeight: 280,
     borderRadius: 12,
     overflow: 'hidden',
   },

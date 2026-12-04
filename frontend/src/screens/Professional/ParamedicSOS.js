@@ -18,6 +18,7 @@ import { useTheme } from '../../context/themeContext';
 import api from '../../api/axios';
 import { Ionicons, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SIZES } from '../../styles/theme';
+import InAppRouteMapModal from '../../components/InAppRouteMapModal';
 
 const ParamedicSOS = () => {
   const { colors } = useTheme();
@@ -33,6 +34,7 @@ const ParamedicSOS = () => {
   const [selectedSOS, setSelectedSOS] = useState(null);
   const [rideAmount, setRideAmount] = useState('1500'); // Default base transport fee
   const [paymentMethod, setPaymentMethod] = useState('CASH'); // 'CASH' or 'CARD'
+  const [sosMapTarget, setSosMapTarget] = useState(null);
 
   const fetchSOS = async () => {
     try {
@@ -57,11 +59,18 @@ const ParamedicSOS = () => {
     fetchSOS();
   };
 
-  const handleNavigate = (lat, lng) => {
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-    Linking.openURL(url).catch(() => {
-      if (Platform.OS === 'web') window.alert('Unable to open Google Maps navigation.');
-      else Alert.alert('Error', 'Unable to open maps.');
+  const handleNavigate = (lat, lng, patientName = 'Emergency Patient', address = '') => {
+    if (!lat || !lng) {
+      if (Platform.OS === 'web') window.alert('Patient GPS coordinates unavailable.');
+      else Alert.alert('Notice', 'Patient GPS coordinates unavailable.');
+      return;
+    }
+    setSosMapTarget({
+      lat: Number(lat),
+      lng: Number(lng),
+      label: patientName,
+      subtitle: '🚨 Emergency SOS Dispatch Route',
+      address: address || `GPS: ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`,
     });
   };
 
@@ -210,7 +219,7 @@ const ParamedicSOS = () => {
         <View style={styles.activeRideActions}>
           <TouchableOpacity 
             style={[styles.rideBtn, { backgroundColor: colors.surface, borderColor: colors.primary, borderWidth: 1 }]}
-            onPress={() => handleNavigate(item.locationLat, item.locationLng)}
+            onPress={() => handleNavigate(item.locationLat, item.locationLng, patientUser?.fullName || 'Emergency Patient', item.patient?.address || '')}
           >
             <Ionicons name="map" size={18} color={colors.primary} />
             <Text style={[styles.rideBtnText, { color: colors.primary }]}>Live GPS Route</Text>
@@ -265,7 +274,7 @@ const ParamedicSOS = () => {
         <View style={styles.cardActions}>
           <TouchableOpacity 
             style={[styles.actionBtn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]} 
-            onPress={() => handleNavigate(item.locationLat, item.locationLng)}
+            onPress={() => handleNavigate(item.locationLat, item.locationLng, item.patient?.user?.fullName || 'Emergency Patient', item.patient?.address || '')}
           >
             <Ionicons name="map" size={18} color={colors.primary} />
             <Text style={[styles.actionBtnText, { color: colors.primary }]}>View Location</Text>
@@ -420,6 +429,14 @@ const ParamedicSOS = () => {
           </View>
         </View>
       </Modal>
+
+      <InAppRouteMapModal
+        visible={!!sosMapTarget}
+        onClose={() => setSosMapTarget(null)}
+        destination={sosMapTarget}
+        originLabel="Ambulance Location"
+        accentColor="#DC2626"
+      />
     </View>
   );
 };

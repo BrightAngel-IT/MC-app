@@ -9,6 +9,7 @@ import * as Location from 'expo-location';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import CustomAlertModal from '../../components/CustomAlertModal';
+import InAppRouteMapModal from '../../components/InAppRouteMapModal';
 
 const PharmacyScreen = ({ navigation, route }) => {
   const { colors } = useTheme();
@@ -18,6 +19,7 @@ const PharmacyScreen = ({ navigation, route }) => {
   
   // Patient Location for distance calculation
   const [patientLocation, setPatientLocation] = useState(null);
+  const [mapDestination, setMapDestination] = useState(null);
 
   // Send to Pharmacist Modal
   const [sendModalVisible, setSendModalVisible] = useState(false);
@@ -147,13 +149,12 @@ const PharmacyScreen = ({ navigation, route }) => {
   const handleOpenMap = (pharma) => {
     if (pharma.locationLat && pharma.locationLng) {
       const label = pharma.businessName || pharma.user?.fullName || 'Pharmacy';
-      const url = Platform.select({
-        ios: `maps:0,0?q=${pharma.locationLat},${pharma.locationLng}(${label})`,
-        android: `geo:0,0?q=${pharma.locationLat},${pharma.locationLng}(${label})`,
-        default: `https://www.google.com/maps/search/?api=1&query=${pharma.locationLat},${pharma.locationLng}`
-      });
-      Linking.openURL(url).catch(() => {
-        Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${pharma.locationLat},${pharma.locationLng}`);
+      setMapDestination({
+        lat: Number(pharma.locationLat),
+        lng: Number(pharma.locationLng),
+        label,
+        subtitle: 'Registered Pharmacy',
+        address: pharma.address || '',
       });
     } else {
       Alert.alert('Location Notice', `${pharma.businessName || 'Pharmacy'} location: ${pharma.address || 'Address provided on contact'}`);
@@ -821,6 +822,13 @@ const PharmacyScreen = ({ navigation, route }) => {
           </View>
         </View>
       </Modal>
+
+      <InAppRouteMapModal
+        visible={!!mapDestination}
+        onClose={() => setMapDestination(null)}
+        origin={patientLocation ? { lat: patientLocation.lat, lng: patientLocation.lng, label: 'Your Location' } : null}
+        destination={mapDestination}
+      />
 
       <CustomAlertModal 
         visible={alertConfig.visible}

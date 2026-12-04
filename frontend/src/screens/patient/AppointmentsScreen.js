@@ -10,6 +10,7 @@ import { SIZES } from '../../styles/theme';
 import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import { AuthContext } from '../../context/authContext';
 import CustomAlertModal from '../../components/CustomAlertModal';
+import InAppRouteMapModal from '../../components/InAppRouteMapModal';
 import { reverseGeocodeCoords } from '../../utils/geocode';
 
 const AppointmentsScreen = ({ route, navigation }) => {
@@ -22,6 +23,7 @@ const AppointmentsScreen = ({ route, navigation }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState(route?.params?.statusFilter || 'ALL');
   const [resolvedAddressMap, setResolvedAddressMap] = useState({});
+  const [mapModalConfig, setMapModalConfig] = useState(null);
 
   // Reschedule State
   const [rescheduleModalVisible, setRescheduleModalVisible] = useState(false);
@@ -508,7 +510,22 @@ const AppointmentsScreen = ({ route, navigation }) => {
             </View>
             {item.locationLat && item.locationLng && (
               <TouchableOpacity
-                onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${item.locationLat},${item.locationLng}`)}
+                onPress={() => setMapModalConfig({
+                  origin: item.professional?.locationLat && item.professional?.locationLng
+                    ? {
+                        lat: Number(item.professional.locationLat),
+                        lng: Number(item.professional.locationLng),
+                        label: `${rolePrefix}${profName}`
+                      }
+                    : null,
+                  destination: {
+                    lat: Number(item.locationLat),
+                    lng: Number(item.locationLng),
+                    label: 'Visit Destination',
+                    subtitle: `${rolePrefix}${profName} • ${item.serviceType || 'Home Visit'}`,
+                    address: item.visitAddress || resolvedAddressMap[`${item.locationLat},${item.locationLng}`] || item.patient?.address || '',
+                  }
+                })}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: colors.primary + '15', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}
               >
                 <Ionicons name="map" size={12} color={colors.primary} />
@@ -961,6 +978,14 @@ const AppointmentsScreen = ({ route, navigation }) => {
           )}
         </View>
       </Modal>
+
+      <InAppRouteMapModal
+        visible={!!mapModalConfig}
+        onClose={() => setMapModalConfig(null)}
+        origin={mapModalConfig?.origin || null}
+        destination={mapModalConfig?.destination || null}
+        originLabel={mapModalConfig?.origin?.label || 'Your Location'}
+      />
 
       <CustomAlertModal 
         visible={alertConfig.visible}

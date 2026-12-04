@@ -1,6 +1,8 @@
 const prisma = require('../../db');
 const { sendNotification, sendNotificationToAdmins } = require('../services/notificationService');
 
+const roundMoney = (val) => Math.round((Number(val) || 0) * 100) / 100;
+
 exports.getMyWallet = async (req, res) => {
     try {
         const wallet = await prisma.professionalProfile.findUnique({
@@ -277,7 +279,7 @@ exports.getAllFinancialLedger = async (req, res) => {
                 }
             },
             orderBy: { createdAt: 'desc' },
-            take: 100
+            take: 250
         });
 
         // 2. Fetch all professionals with their current wallet balances
@@ -290,58 +292,111 @@ exports.getAllFinancialLedger = async (req, res) => {
             orderBy: { walletBalance: 'asc' } // Debtor/negative balances first
         });
 
-        // 3. Calculate Platform Overview Totals
-        const allTransactions = await prisma.walletTransaction.findMany();
-        let totalCompanyCommission = 0;
-        let totalDebitsDue = 0;
-        let totalCreditsPayable = 0;
-
-        allTransactions.forEach(tx => {
-            totalCompanyCommission += Number(tx.commissionAmount || 0);
-        });
-
-        professionals.forEach(p => {
-            const bal = Number(p.walletBalance || 0);
-            if (bal < 0) {
-                totalDebitsDue += Math.abs(bal);
-            } else {
-                totalCreditsPayable += bal;
+        // 3. Calculate Platform Overview Totals accurately across ALL transactions
+        const allTransactions = await prisma.walletTransaction.findMany({
+            select: {
+                professionalId: true,
+                amount: true,
+                type: true,
+                paymentMethod: true,
+                totalFee: true,
+                commissionAmount: true,
+                description: true
             }
         });
 
-        return res.status(200).json({
-            summary: {
-                totalCompanyCommission,
-                totalDebitsDue, // Cash commissions owed to Company
-                totalCreditsPayable, // Net earnings owed to Doctors from Card
-                totalTransactionsCount: allTransactions.length,
-                totalProfessionalsCount: professionals.length
-            },
-            professionals: professionals.map(p => ({
+        let totalCompanyCommission = 0;
+        let totalDebitsDue = 0;
+        let totalCreditsPayable = 0;
+        let totalPayoutsTransferred = 0;
+        let totalDueSettledByDoctors = 0;
+        let totalGrossBookingVolume = 0;
+        const ledgerSumByProf = {};
+
+        allTransactions.forEach(tx => {
+            const amt = Number(tx.amount || 0);
+            const comm = Number(tx.commissionAmount || 0);
+            const fee = Number(tx.totalFee || 0);
+            const method = (tx.paymentMethod || '').toUpperCase();
+            const desc = (tx.description || '').toLowerCase();
+
+            ledgerSumByProf[tx.professionalId] = roundMoney((ledgerSumByProf[tx.professionalId] || 0) + amt);
+            totalCompanyCommission += comm;
+
+            if (method === 'BANK_TRANSFER') {
+                totalPayoutsTransferred += Math.abs(amt);
+            } else if (tx.type === 'CREDIT' && comm === 0 && desc.includes('settlement')) {
+                totalDueSettledByDoctors += Math.abs(amt);
+            } else {
+                totalGrossBookingVolume += fee;
+            }
+        });
+
+        totalCompanyCommission = roundMoney(totalCompanyCommission);
+        totalPayoutsTransferred = roundMoney(totalPayoutsTransferred);
+        totalDueSettledByDoctors = roundMoney(totalDueSettledByDoctors);
+        totalGrossBookingVolume = roundMoney(totalGrossBookingVolume);
+
+        let allWalletsBalanced = true;
+        const mappedProfessionals = professionals.map(p => {
+            const bal = roundMoney(p.walletBalance || 0);
+            const ledgerCalculatedBalance = roundMoney(ledgerSumByProf[p.id] || 0);
+            const balanceDiff = roundMoney(bal - ledgerCalculatedBalance);
+            const isBalanced = Math.abs(balanceDiff) < 0.01;
+            if (!isBalanced) allWalletsBalanced = false;
+
+            if (bal < 0) {
+                totalDebitsDue = roundMoney(totalDebitsDue + Math.abs(bal));
+            } else if (bal > 0) {
+                totalCreditsPayable = roundMoney(totalCreditsPayable + bal);
+            }
+
+            return {
                 id: p.id,
                 name: p.user?.fullName || 'Professional',
                 doctorName: p.user?.fullName || 'Professional',
                 specialization: p.specialization || '',
                 role: p.user?.role,
                 phone: p.user?.phone,
-                walletBalance: p.walletBalance || 0,
+                walletBalance: bal,
+                ledgerCalculatedBalance,
+                balanceDiff,
+                isBalanced,
                 isWalletBlocked: p.isWalletBlocked,
                 bankName: p.bankName || '',
                 bankAccountNumber: p.bankAccountNumber || '',
                 bankAccountHolderName: p.bankAccountHolderName || '',
                 bankBranchName: p.bankBranchName || ''
-            })),
+            };
+        });
+
+        return res.status(200).json({
+            summary: {
+                // Primary + alias keys so all clients read exact figures
+                totalCompanyCommission,
+                totalPlatformCommissionEarned: totalCompanyCommission,
+                totalDebitsDue, // Cash commissions owed to Company
+                totalDebitsReceivable: totalDebitsDue,
+                totalCreditsPayable, // Net earnings owed to Doctors from Card
+                totalPayoutsTransferred,
+                totalDueSettledByDoctors,
+                totalGrossBookingVolume,
+                allWalletsBalanced,
+                totalTransactionsCount: allTransactions.length,
+                totalProfessionalsCount: professionals.length
+            },
+            professionals: mappedProfessionals,
             transactions: transactions.map(tx => ({
                 id: tx.id,
                 professionalId: tx.professionalId,
                 doctorName: tx.professional?.user?.fullName || 'Doctor',
                 doctorRole: tx.professional?.user?.role,
-                amount: tx.amount,
+                amount: roundMoney(tx.amount),
                 type: tx.type, // 'CREDIT' | 'DEBIT'
-                paymentMethod: tx.paymentMethod, // 'CARD' | 'CASH'
-                totalFee: tx.totalFee,
-                commissionAmount: tx.commissionAmount,
-                balanceAfter: tx.balanceAfter,
+                paymentMethod: tx.paymentMethod, // 'CARD' | 'CASH' | 'BANK_TRANSFER'
+                totalFee: roundMoney(tx.totalFee),
+                commissionAmount: roundMoney(tx.commissionAmount),
+                balanceAfter: roundMoney(tx.balanceAfter),
                 description: tx.description,
                 createdAt: tx.createdAt
             }))
@@ -454,7 +509,7 @@ exports.handlePayHereNotify = async (req, res) => {
                     });
 
                     if (appointment && appointment.paymentStatus !== 'PAID') {
-                        const totalFee = Number(appointment.totalAmount) || paidAmount;
+                        const totalFee = roundMoney(Number(appointment.totalAmount) || paidAmount);
                         let commissionPercent = 30;
                         try {
                             const setting = await prisma.systemSetting.findUnique({
@@ -465,25 +520,31 @@ exports.handlePayHereNotify = async (req, res) => {
                             }
                         } catch (setErr) {}
 
-                        const commissionAmount = totalFee * (commissionPercent / 100);
-                        const professionalIncome = totalFee - commissionAmount;
+                        const commissionAmount = roundMoney(totalFee * (commissionPercent / 100));
+                        const professionalIncome = roundMoney(totalFee - commissionAmount);
 
-                        const currentBal = Number(appointment.professional.walletBalance || 0);
-                        const newBal = currentBal + professionalIncome;
+                        const credited = await prisma.$transaction(async (tx) => {
+                            const freshApt = await tx.appointment.findUnique({ where: { id: appointmentId } });
+                            const existingWalletTx = await tx.walletTransaction.findFirst({ where: { appointmentId } });
+                            if (!freshApt || freshApt.paymentStatus === 'PAID' || existingWalletTx) {
+                                return false;
+                            }
+                            const freshProf = await tx.professionalProfile.findUnique({ where: { id: appointment.professional.id } });
+                            const currentBal = roundMoney(freshProf?.walletBalance || 0);
+                            const newBal = roundMoney(currentBal + professionalIncome);
 
-                        await prisma.$transaction([
-                            prisma.appointment.update({
+                            await tx.appointment.update({
                                 where: { id: appointmentId },
                                 data: {
                                     paymentStatus: "PAID",
                                     paymentMethod: "CARD"
                                 }
-                            }),
-                            prisma.professionalProfile.update({
+                            });
+                            await tx.professionalProfile.update({
                                 where: { id: appointment.professional.id },
                                 data: { walletBalance: newBal }
-                            }),
-                            prisma.walletTransaction.create({
+                            });
+                            await tx.walletTransaction.create({
                                 data: {
                                     professionalId: appointment.professional.id,
                                     appointmentId: appointment.id,
@@ -492,33 +553,37 @@ exports.handlePayHereNotify = async (req, res) => {
                                     paymentMethod: 'CARD',
                                     totalFee: totalFee,
                                     commissionAmount: commissionAmount,
-                                    description: `Online Card Payment Cleared via Webhook (Order #${order_id}, Ref: ${payment_id || 'N/A'}, Doctor Share: +Rs. ${professionalIncome})`,
+                                    description: `Online Card Payment Cleared via Webhook (Order #${order_id}, Ref: ${payment_id || 'N/A'}, Doctor Share: +Rs. ${professionalIncome.toFixed(2)})`,
                                     balanceAfter: newBal
                                 }
-                            })
-                        ]);
-                        console.log(`[PayHere Webhook] Cleared appointment payment for Apt ID: ${appointmentId}`);
+                            });
+                            return true;
+                        });
 
-                        await sendNotification(
-                            appointment.professional.userId,
-                            'Card Payment Received 💳',
-                            `Patient ${appointment.patient?.user?.fullName || 'Patient'} completed card payment of Rs. ${totalFee.toFixed(2)}. Your wallet was credited Rs. ${professionalIncome.toFixed(2)}.`,
-                            'PAYMENT',
-                            appointment.id
-                        );
-                        await sendNotification(
-                            appointment.patient.userId,
-                            'Payment Confirmed ✅',
-                            `Your card payment of Rs. ${totalFee.toFixed(2)} for ${appointment.professional?.user?.fullName || 'your appointment'} has been confirmed.`,
-                            'PAYMENT',
-                            appointment.id
-                        );
-                        await sendNotificationToAdmins(
-                            'Appointment Payment Cleared 💳',
-                            `${appointment.patient?.user?.fullName || 'Patient'} paid Rs. ${totalFee.toFixed(2)} (PayHere) for ${appointment.professional?.user?.fullName || 'Professional'}.`,
-                            'PAYMENT',
-                            appointment.id
-                        );
+                        if (credited) {
+                            console.log(`[PayHere Webhook] Cleared appointment payment for Apt ID: ${appointmentId}`);
+
+                            await sendNotification(
+                                appointment.professional.userId,
+                                'Card Payment Received 💳',
+                                `Patient ${appointment.patient?.user?.fullName || 'Patient'} completed card payment of Rs. ${totalFee.toFixed(2)}. Your wallet was credited Rs. ${professionalIncome.toFixed(2)}.`,
+                                'PAYMENT',
+                                appointment.id
+                            );
+                            await sendNotification(
+                                appointment.patient.userId,
+                                'Payment Confirmed ✅',
+                                `Your card payment of Rs. ${totalFee.toFixed(2)} for ${appointment.professional?.user?.fullName || 'your appointment'} has been confirmed.`,
+                                'PAYMENT',
+                                appointment.id
+                            );
+                            await sendNotificationToAdmins(
+                                'Appointment Payment Cleared 💳',
+                                `${appointment.patient?.user?.fullName || 'Patient'} paid Rs. ${totalFee.toFixed(2)} (PayHere) for ${appointment.professional?.user?.fullName || 'Professional'}.`,
+                                'PAYMENT',
+                                appointment.id
+                            );
+                        }
                     }
                 }
             } else {
@@ -546,9 +611,10 @@ exports.handlePayHereNotify = async (req, res) => {
                     });
 
                     if (professional) {
-                        const currentBal = Number(professional.walletBalance || 0);
-                        // Settle negative balance up to 0 or credit difference
-                        const newBal = currentBal < 0 ? Math.min(0, currentBal + paidAmount) : currentBal;
+                        const currentBal = roundMoney(professional.walletBalance || 0);
+                        const safePaid = roundMoney(paidAmount);
+                        // Keep running balance strictly equal to sum of all transactions
+                        const newBal = roundMoney(currentBal + safePaid);
 
                         await prisma.$transaction([
                             prisma.professionalProfile.update({
@@ -561,10 +627,10 @@ exports.handlePayHereNotify = async (req, res) => {
                             prisma.walletTransaction.create({
                                 data: {
                                     professionalId: professionalId,
-                                    amount: paidAmount,
+                                    amount: safePaid,
                                     type: 'CREDIT',
                                     paymentMethod: 'CARD',
-                                    totalFee: paidAmount,
+                                    totalFee: safePaid,
                                     commissionAmount: 0,
                                     balanceAfter: newBal,
                                     description: `Online Commission Due Settlement via PayHere (Order #${order_id}, Ref: ${payment_id || 'N/A'})`
@@ -631,19 +697,40 @@ exports.verifyAndSettleDue = async (req, res) => {
             }
         }
 
-        const currentBal = Number(professional.walletBalance || 0);
-        const settleAmount = parseFloat(amount) || Math.abs(currentBal);
-        const newBal = currentBal < 0 ? Math.min(0, currentBal + settleAmount) : currentBal;
+        const currentBal = roundMoney(professional.walletBalance || 0);
+        if (currentBal >= 0) {
+            return res.status(400).json({
+                message: "No outstanding commission due to settle.",
+                walletBalance: currentBal,
+                isWalletBlocked: professional.isWalletBlocked
+            });
+        }
 
-        const updated = await prisma.$transaction([
-            prisma.professionalProfile.update({
+        const settleAmount = roundMoney(parseFloat(amount) || Math.abs(currentBal));
+        const newBal = roundMoney(currentBal + settleAmount);
+
+        const settledResult = await prisma.$transaction(async (tx) => {
+            if (order_id) {
+                const dup = await tx.walletTransaction.findFirst({
+                    where: {
+                        professionalId: professional.id,
+                        description: { contains: order_id }
+                    }
+                });
+                if (dup) {
+                    const fresh = await tx.professionalProfile.findUnique({ where: { id: professional.id } });
+                    return { alreadyDone: true, walletBalance: roundMoney(fresh?.walletBalance || 0), isWalletBlocked: Boolean(fresh?.isWalletBlocked) };
+                }
+            }
+
+            await tx.professionalProfile.update({
                 where: { id: professional.id },
                 data: {
                     walletBalance: newBal,
                     isWalletBlocked: false
                 }
-            }),
-            prisma.walletTransaction.create({
+            });
+            await tx.walletTransaction.create({
                 data: {
                     professionalId: professional.id,
                     amount: settleAmount,
@@ -654,8 +741,17 @@ exports.verifyAndSettleDue = async (req, res) => {
                     balanceAfter: newBal,
                     description: `PayHere Settlement Confirmed (Order #${order_id || 'DIRECT'}, Ref: ${payment_id || order_id})`
                 }
-            })
-        ]);
+            });
+            return { alreadyDone: false, walletBalance: newBal, isWalletBlocked: false };
+        });
+
+        if (settledResult.alreadyDone) {
+            return res.status(200).json({
+                message: "Wallet due already settled successfully!",
+                walletBalance: settledResult.walletBalance,
+                isWalletBlocked: settledResult.isWalletBlocked
+            });
+        }
 
         await sendNotification(
             professional.userId,
@@ -835,38 +931,60 @@ exports.processPayoutRequest = async (req, res) => {
         }
 
         if (action === 'APPROVE') {
-            // Deduct from doctor's wallet NOW upon Admin approval & transfer
-            const currentBal = Number(payoutReq.professional.walletBalance || 0);
-            const reqAmount = Number(payoutReq.amount);
-            const newBal = currentBal - reqAmount;
+            const reqAmount = roundMoney(payoutReq.amount);
+            let txResult;
+            try {
+                txResult = await prisma.$transaction(async (tx) => {
+                    const freshReq = await tx.payoutRequest.findUnique({ where: { id: requestId } });
+                    if (!freshReq || freshReq.status !== 'PENDING') {
+                        const e = new Error(`Request is already ${freshReq?.status || 'processed'}`);
+                        e.statusCode = 400;
+                        throw e;
+                    }
+                    const freshProf = await tx.professionalProfile.findUnique({ where: { id: payoutReq.professionalId } });
+                    const currentBal = roundMoney(freshProf?.walletBalance || 0);
+                    if (reqAmount > currentBal) {
+                        const e = new Error(`Cannot approve payout of Rs. ${reqAmount.toFixed(2)}. Professional's current available balance is Rs. ${currentBal.toFixed(2)}.`);
+                        e.statusCode = 400;
+                        throw e;
+                    }
+                    const newBal = roundMoney(currentBal - reqAmount);
 
-            const [updated] = await prisma.$transaction([
-                prisma.payoutRequest.update({
-                    where: { id: requestId },
-                    data: {
-                        status: 'APPROVED',
-                        referenceNumber: referenceNumber || 'BANK-TRANSFER',
-                        adminNote: adminNote || 'Transferred by Admin',
-                        processedAt: new Date()
-                    }
-                }),
-                prisma.professionalProfile.update({
-                    where: { id: payoutReq.professionalId },
-                    data: { walletBalance: newBal }
-                }),
-                prisma.walletTransaction.create({
-                    data: {
-                        professionalId: payoutReq.professionalId,
-                        amount: -reqAmount,
-                        type: 'DEBIT',
-                        paymentMethod: 'BANK_TRANSFER',
-                        totalFee: reqAmount,
-                        commissionAmount: 0,
-                        balanceAfter: newBal,
-                        description: `Bank Withdrawal Transferred & Completed (${payoutReq.bankName} - ${payoutReq.accountNumber}, Ref: ${referenceNumber || 'ADMIN'})`
-                    }
-                })
-            ]);
+                    const updatedReq = await tx.payoutRequest.update({
+                        where: { id: requestId },
+                        data: {
+                            status: 'APPROVED',
+                            referenceNumber: referenceNumber || 'BANK-TRANSFER',
+                            adminNote: adminNote || 'Transferred by Admin',
+                            processedAt: new Date()
+                        }
+                    });
+                    await tx.professionalProfile.update({
+                        where: { id: payoutReq.professionalId },
+                        data: { walletBalance: newBal }
+                    });
+                    await tx.walletTransaction.create({
+                        data: {
+                            professionalId: payoutReq.professionalId,
+                            amount: -reqAmount,
+                            type: 'DEBIT',
+                            paymentMethod: 'BANK_TRANSFER',
+                            totalFee: reqAmount,
+                            commissionAmount: 0,
+                            balanceAfter: newBal,
+                            description: `Bank Withdrawal Transferred & Completed (${payoutReq.bankName} - ${payoutReq.accountNumber}, Ref: ${referenceNumber || 'ADMIN'})`
+                        }
+                    });
+                    return { updated: updatedReq, newBal };
+                });
+            } catch (txErr) {
+                if (txErr.statusCode === 400) {
+                    return res.status(400).json({ message: txErr.message });
+                }
+                throw txErr;
+            }
+
+            const { updated, newBal } = txResult;
 
             await sendNotification(
                 payoutReq.professional.userId,

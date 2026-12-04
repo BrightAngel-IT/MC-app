@@ -7,12 +7,13 @@ import {
   TouchableOpacity,
   FlatList,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
   ActivityIndicator,
-  SafeAreaView,
   Modal,
   Alert
 } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/themeContext';
@@ -31,35 +32,35 @@ const getInitialGreetingForRole = (role, fullName) => {
       return {
         id: '1',
         sender: 'ai',
-        text: `Hello Dr.${name}! 👨‍⚕️ I am your Practice AI Assistant. I can help guide you with appointments, working area & visiting fees, patient consultations, prescriptions, and your wallet earnings. (English, සිංහල, or தமிழ்)`,
+        text: `Hello Dr.${name}! 👨‍⚕️ I am your Practice AI Assistant. I can help guide you with appointments, working area & visiting fees, patient consultations, prescriptions, and your wallet earnings. (English, Singlish, සිංහල, or தமிழ்)`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
     case 'NURSE':
       return {
         id: '1',
         sender: 'ai',
-        text: `Hello Nurse${name}! 👩‍⚕️ I am your Professional Assistant. Ask me anything about home nursing visits, patient care logs, managing your availability, and earnings. (English, සිංහල, or தமிழ்)`,
+        text: `Hello Nurse${name}! 👩‍⚕️ I am your Professional Assistant. Ask me anything about home nursing visits, patient care logs, managing your availability, and earnings. (English, Singlish, සිංහල, or தமிழ்)`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
     case 'PARAMEDIC':
       return {
         id: '1',
         sender: 'ai',
-        text: `Hello Officer${name}! 🚑 I am your Emergency Operations Assistant. I can guide you through active SOS ambulance dispatches, turn-by-turn navigation, patient contact, and ride billing. (English, සිංහල, or தமிழ்)`,
+        text: `Hello Officer${name}! 🚑 I am your Emergency Operations Assistant. I can guide you through active SOS ambulance dispatches, turn-by-turn navigation, patient contact, and ride billing. (English, Singlish, සිංහල, or தமிழ்)`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
     case 'LAB_TECH':
       return {
         id: '1',
         sender: 'ai',
-        text: `Hello Lab Specialist${name}! 🧪 I am here to help you manage home sample collections, lab test appointments, test reports, and service radius. (English, සිංහල, or தமிழ்)`,
+        text: `Hello Lab Specialist${name}! 🧪 I am here to help you manage home sample collections, lab test appointments, test reports, and service radius. (English, Singlish, සිංහල, or தமிழ்)`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
     case 'CAREGIVER':
       return {
         id: '1',
         sender: 'ai',
-        text: `Hello Caregiver${name}! 🤝 I am your Care Assistant. I can guide you on patient home care requests, working hours, and payment settlements. (English, සිංහල, or தமிழ்)`,
+        text: `Hello Caregiver${name}! 🤝 I am your Care Assistant. I can guide you on patient home care requests, working hours, and payment settlements. (English, Singlish, සිංහල, or தமிழ்)`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
     case 'PHARMACY':
@@ -67,28 +68,28 @@ const getInitialGreetingForRole = (role, fullName) => {
       return {
         id: '1',
         sender: 'ai',
-        text: `Hello Pharmacy Partner${name}! 💊 I can help you process prescription orders, quote prices, manage products & stock, and update your pharmacy location. (English, සිංහල, or தமிழ்)`,
+        text: `Hello Pharmacy Partner${name}! 💊 I can help you process prescription orders, quote prices, manage products & stock, and update your pharmacy location. (English, Singlish, සිංහල, or தமிழ்)`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
     case 'ELDER_HOME':
       return {
         id: '1',
         sender: 'ai',
-        text: `Hello Elder Care Partner${name}! 🏡 I can guide you on publishing facility photos, advertising room packages, managing visitor guidelines, and inquiries. (English, සිංහල, or தமிழ்)`,
+        text: `Hello Elder Care Partner${name}! 🏡 I can guide you on publishing facility photos, advertising room packages, managing visitor guidelines, and inquiries. (English, Singlish, සිංහල, or தமிழ்)`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
     case 'ADMIN':
       return {
         id: '1',
         sender: 'ai',
-        text: `Hello Administrator${name}! 🛡️ I am your Platform Management Guide. I can help with platform analytics, approving doctors/nurses, system commission, and distance rates.`,
+        text: `Hello Administrator${name}! 🛡️ I am your Platform Management Guide. I can help with platform analytics, approving doctors/nurses, system commission, and distance rates. (English, Singlish, සිංහල, or தமிழ்)`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
     default:
       return {
         id: '1',
         sender: 'ai',
-        text: `Hello${name}! 🩺 I am your Personal Health Assistant. How can I assist you with booking doctors, ambulance SOS, home care, or finding services today? (English, සිංහල, or தமிழ்)`,
+        text: `Hello${name}! 🩺 I am your Personal Health Assistant. How can I assist you with booking doctors, ambulance SOS, home care, or finding services today? (English, Singlish, සිංහල, or தமிழ்)`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
   }
@@ -161,12 +162,53 @@ const ChatbotScreen = ({ navigation }) => {
   const initialGreeting = getInitialGreetingForRole(userRole, userName);
   const suggestions = getSuggestionsForRole(userRole);
 
+  const insets = useSafeAreaInsets();
+  const containerRef = useRef(null);
+  const [androidKeyboardOffset, setAndroidKeyboardOffset] = useState(0);
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+
   const [sessions, setSessions] = useState([]);
   const [currentSessionId, setCurrentSessionId] = useState(null);
   const [messages, setMessages] = useState([initialGreeting]);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(false);
   const [historyModalVisible, setHistoryModalVisible] = useState(false);
+
+  // Bulletproof Keyboard Handling for Android (works on both edge-to-edge and adjustResize) & iOS
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvent, (e) => {
+      setIsKeyboardOpen(true);
+      if (Platform.OS === 'android') {
+        const kbHeight = e?.endCoordinates?.height || 0;
+        const kbTop = e?.endCoordinates?.screenY;
+        if (containerRef.current && typeof containerRef.current.measureInWindow === 'function' && typeof kbTop === 'number') {
+          containerRef.current.measureInWindow((_x, y, _w, h) => {
+            const overlap = Math.round((y + h) - kbTop);
+            // If Android edge-to-edge didn't shrink the container, lift the bar by exact overlap
+            setAndroidKeyboardOffset(overlap > 12 ? overlap : 0);
+          });
+        } else {
+          setAndroidKeyboardOffset(kbHeight);
+        }
+      }
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    });
+
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setIsKeyboardOpen(false);
+      setAndroidKeyboardOffset(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   // Load saved sessions on mount
   useEffect(() => {
@@ -401,7 +443,15 @@ const ChatbotScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      ref={containerRef}
+      edges={['top', 'left', 'right']}
+      style={[
+        styles.container,
+        { backgroundColor: colors.background },
+        Platform.OS === 'android' && androidKeyboardOffset > 0 ? { paddingBottom: androidKeyboardOffset } : null
+      ]}
+    >
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn}>
@@ -437,80 +487,98 @@ const ChatbotScreen = ({ navigation }) => {
         </TouchableOpacity>
       </View>
 
-      {/* Message List */}
-      <FlatList
-        ref={flatListRef}
-        data={messages}
-        renderItem={renderItem}
-        keyExtractor={item => item.id}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-        ListFooterComponent={
-          loading ? (
-            <View style={styles.typingRow}>
-              <View style={[styles.aiAvatar, { backgroundColor: colors.primary }]}>
-                <Ionicons name="medical" size={14} color="#fff" />
-              </View>
-              <View style={[styles.msgBubble, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <ActivityIndicator size="small" color={colors.primary} />
-              </View>
-            </View>
-          ) : null
-        }
-      />
-
-      {/* Suggestions Pills (Role-Adaptive) */}
-      {suggestions && suggestions.length > 0 && messages.length <= 2 && (
-        <View style={styles.suggestionsWrapper}>
-          <Text style={[styles.suggestionsHeader, { color: colors.textLight }]}>Quick Suggestions:</Text>
-          <FlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            data={suggestions}
-            keyExtractor={(item, index) => index.toString()}
-            contentContainerStyle={styles.suggestionsList}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[styles.suggestionChip, { backgroundColor: colors.surface, borderColor: colors.border }]}
-                onPress={() => {
-                  setInputText(item.query);
-                }}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.suggestionChipText, { color: colors.primary }]}>{item.label}</Text>
-              </TouchableOpacity>
-            )}
-          />
-        </View>
-      )}
-
-      {/* Input Bar */}
+      {/* Chat Body + Input Bar inside KeyboardAvoidingView so iOS & Android keep typing bar above keyboard */}
       <KeyboardAvoidingView
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}
       >
-        <View style={[styles.inputContainer, { backgroundColor: colors.surface, borderTopColor: colors.border }]}>
+        {/* Message List */}
+        <FlatList
+          ref={flatListRef}
+          style={{ flex: 1 }}
+          data={messages}
+          renderItem={renderItem}
+          keyExtractor={item => item.id}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          ListFooterComponent={
+            loading ? (
+              <View style={styles.typingRow}>
+                <View style={[styles.aiAvatar, { backgroundColor: colors.primary }]}>
+                  <Ionicons name="medical" size={14} color="#fff" />
+                </View>
+                <View style={[styles.msgBubble, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <ActivityIndicator size="small" color={colors.primary} />
+                </View>
+              </View>
+            ) : null
+          }
+        />
+
+        {/* Suggestions Pills (Role-Adaptive) */}
+        {suggestions && suggestions.length > 0 && messages.length <= 2 && (
+          <View style={styles.suggestionsWrapper}>
+            <Text style={[styles.suggestionsHeader, { color: colors.textLight }]}>Quick Suggestions:</Text>
+            <FlatList
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              data={suggestions}
+              keyExtractor={(item, index) => index.toString()}
+              contentContainerStyle={styles.suggestionsList}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={[styles.suggestionChip, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  onPress={() => {
+                    setInputText(item.query);
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <Text style={[styles.suggestionChipText, { color: colors.primary }]}>{item.label}</Text>
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        )}
+
+        {/* Input Bar */}
+        <View
+          style={[
+            styles.inputContainer,
+            {
+              backgroundColor: colors.surface,
+              borderTopColor: colors.border,
+              paddingBottom: isKeyboardOpen ? 8 : Math.max(insets.bottom, 10)
+            }
+          ]}
+        >
           <TextInput
             style={[styles.input, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
             placeholder={
-              userRole === 'DOCTOR' ? "Ask about appointments, visiting fees, wallet..." :
-              userRole === 'NURSE' ? "Ask about nursing requests, schedule, earnings..." :
-              userRole === 'PARAMEDIC' ? "Ask about ambulance SOS dispatches, routes..." :
-              userRole === 'PHARMACY' || userRole === 'VENDOR' ? "Ask about orders, products, store location..." :
-              userRole === 'ELDER_HOME' ? "Ask about publishing ads, packages, inquiries..." :
+              userRole === 'DOCTOR' ? "Ask in English, Singlish, සිංහල, தமிழ்..." :
+              userRole === 'NURSE' ? "Ask in English, Singlish, සිංහල, தமிழ்..." :
+              userRole === 'PARAMEDIC' ? "Ask in English, Singlish, සිංහල, தமிழ்..." :
+              userRole === 'PHARMACY' || userRole === 'VENDOR' ? "Ask in English, Singlish, සිංහල, தமிழ்..." :
+              userRole === 'ELDER_HOME' ? "Ask in English, Singlish, සිංහල, தமிழ்..." :
               userRole === 'ADMIN' ? "Ask about system revenue, approvals, settings..." :
-              "Ask about symptoms, doctors, SOS advice..."
+              "Type in English, Singlish, සිංහල, or தமிழ்..."
             }
             placeholderTextColor={colors.textLight}
             value={inputText}
             onChangeText={setInputText}
             multiline
+            onFocus={() => {
+              setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 150);
+            }}
             returnKeyType="send"
             onSubmitEditing={sendMessage}
           />
           <TouchableOpacity
             style={[
-              styles.sendBtn, 
+              styles.sendBtn,
               { backgroundColor: inputText.trim() ? colors.primary : (colors.surfaceLight || '#e2e8f0') }
             ]}
             onPress={sendMessage}

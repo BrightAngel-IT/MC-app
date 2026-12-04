@@ -7,6 +7,7 @@ import { SIZES } from '../../styles/theme';
 import { Ionicons } from '@expo/vector-icons';
 import CustomAlertModal from '../../components/CustomAlertModal';
 import BookingLocationModal from '../../components/BookingLocationModal';
+import InAppRouteMapModal from '../../components/InAppRouteMapModal';
 import { reverseGeocodeCoords } from '../../utils/geocode';
 import * as Location from 'expo-location';
 
@@ -48,13 +49,12 @@ const DoctorSearch = ({ navigation, route }) => {
 
   const handleSeeOnMap = (doc) => {
     if (doc.locationLat && doc.locationLng) {
-      const url = Platform.select({
-        ios: `maps:0,0?q=${doc.locationLat},${doc.locationLng}(Dr. ${doc.user?.fullName || 'Doctor'})`,
-        android: `geo:0,0?q=${doc.locationLat},${doc.locationLng}(Dr. ${doc.user?.fullName || 'Doctor'})`,
-        default: `https://www.google.com/maps/search/?api=1&query=${doc.locationLat},${doc.locationLng}`
-      });
-      Linking.openURL(url).catch(() => {
-        Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${doc.locationLat},${doc.locationLng}`);
+      setViewMapDoc({
+        lat: Number(doc.locationLat),
+        lng: Number(doc.locationLng),
+        label: `Dr. ${doc.user?.fullName || 'Doctor'}`,
+        subtitle: doc.specialization || doc.workingHospital || 'Healthcare Professional',
+        address: doc.address || doc.workingHospital || '',
       });
     } else {
       Alert.alert('Location Notice', `${doc.user?.fullName || 'Doctor'} has not pinned an exact map location yet. Address: ${doc.address || doc.workingHospital || 'Available on request'}`);
@@ -927,6 +927,13 @@ const DoctorSearch = ({ navigation, route }) => {
             setFinalFee(baseFee + distFee);
           }
         }}
+      />
+
+      <InAppRouteMapModal
+        visible={!!viewMapDoc}
+        onClose={() => setViewMapDoc(null)}
+        origin={patientLocation ? { lat: patientLocation.lat, lng: patientLocation.lng, label: 'Your Location' } : null}
+        destination={viewMapDoc}
       />
 
       <CustomAlertModal 

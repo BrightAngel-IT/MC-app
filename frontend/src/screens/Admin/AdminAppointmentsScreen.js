@@ -21,6 +21,7 @@ import { MaterialCommunityIcons, Ionicons, FontAwesome5 } from '@expo/vector-ico
 import { useTheme } from '../../context/themeContext';
 import { SIZES } from '../../styles/theme';
 import api from '../../api/axios';
+import InAppRouteMapModal from '../../components/InAppRouteMapModal';
 
 const AdminAppointmentsScreen = () => {
   const { colors } = useTheme();
@@ -35,6 +36,7 @@ const AdminAppointmentsScreen = () => {
   const [detailModalVisible, setDetailModalVisible] = useState(false);
   const [viewingBillUrl, setViewingBillUrl] = useState(null);
   const [downloadingBill, setDownloadingBill] = useState(false);
+  const [mapModalConfig, setMapModalConfig] = useState(null);
 
   const resolveBillUrl = (url) => {
     if (!url) return null;
@@ -418,12 +420,26 @@ const AdminAppointmentsScreen = () => {
                         </Text>
                         {selectedApt.locationLat && selectedApt.locationLng && (
                           <TouchableOpacity
-                            onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${selectedApt.locationLat},${selectedApt.locationLng}`)}
+                            onPress={() => setMapModalConfig({
+                              origin: selectedApt.professional?.locationLat && selectedApt.professional?.locationLng
+                                ? {
+                                    lat: Number(selectedApt.professional.locationLat),
+                                    lng: Number(selectedApt.professional.locationLng),
+                                    label: selectedApt.professional?.user?.fullName || 'Doctor Location'
+                                  }
+                                : null,
+                              destination: {
+                                lat: Number(selectedApt.locationLat),
+                                lng: Number(selectedApt.locationLng),
+                                label: `Visit: ${selectedApt.patient?.user?.fullName || 'Patient'}`,
+                                subtitle: `Provider: ${selectedApt.professional?.user?.fullName || 'Professional'}`,
+                                address: selectedApt.visitAddress || selectedApt.patient?.address || '',
+                              }
+                            })}
                             style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary + '18', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 6, alignSelf: 'flex-start', marginTop: 8 }}
                           >
-                            <Ionicons name="location" size={14} color={colors.primary} />
-                            <Text style={{ fontSize: 12, fontWeight: 'bold', color: colors.primary }}>Open Visit Destination in Google Maps</Text>
-                            <Ionicons name="open-outline" size={12} color={colors.primary} />
+                            <Ionicons name="map" size={14} color={colors.primary} />
+                            <Text style={{ fontSize: 12, fontWeight: 'bold', color: colors.primary }}>View Road Route on Map</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -438,11 +454,22 @@ const AdminAppointmentsScreen = () => {
                         </Text>
                         {selectedApt.bookedAtLat && selectedApt.bookedAtLng && (
                           <TouchableOpacity
-                            onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${selectedApt.bookedAtLat},${selectedApt.bookedAtLng}`)}
+                            onPress={() => setMapModalConfig({
+                              origin: selectedApt.locationLat && selectedApt.locationLng
+                                ? { lat: Number(selectedApt.locationLat), lng: Number(selectedApt.locationLng), label: 'Visit Destination' }
+                                : null,
+                              destination: {
+                                lat: Number(selectedApt.bookedAtLat),
+                                lng: Number(selectedApt.bookedAtLng),
+                                label: 'Booking Device GPS',
+                                subtitle: `Booked by ${selectedApt.patient?.user?.fullName || 'Patient'}`,
+                                address: selectedApt.bookedAtAddress || '',
+                              }
+                            })}
                             style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}
                           >
-                            <Text style={{ fontSize: 11, color: colors.primary, fontWeight: 'bold' }}>View Booking Device GPS</Text>
-                            <Ionicons name="open-outline" size={10} color={colors.primary} />
+                            <Ionicons name="map-outline" size={12} color={colors.primary} />
+                            <Text style={{ fontSize: 11, color: colors.primary, fontWeight: 'bold' }}>View Booking Device on Map</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -656,6 +683,14 @@ const AdminAppointmentsScreen = () => {
           </View>
         </View>
       </Modal>
+
+      <InAppRouteMapModal
+        visible={!!mapModalConfig}
+        onClose={() => setMapModalConfig(null)}
+        origin={mapModalConfig?.origin || null}
+        destination={mapModalConfig?.destination || null}
+        originLabel={mapModalConfig?.origin?.label || 'Your Location'}
+      />
     </View>
   );
 };
